@@ -2117,4 +2117,92 @@
       animation: none;
     }
   }
+
+  /* ============================================================== */
+  /* MIGRANT RETIREMENT TRACKER CARDS & MODAL                       */
+  /* ============================================================== */
+
+  .mdb-retirement-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .mdb-retirement-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mdb-kpi-retire-now {
+    --kpi-bar: #7c3aed;
+    --kpi-bg: #f5f3ff;
+    --kpi-color: #7c3aed;
+  }
+
+  .mdb-kpi-retire-next {
+    --kpi-bar: #0284c7;
+    --kpi-bg: #f0f9ff;
+    --kpi-color: #0284c7;
+  }
+
+  .mdb-retire-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 0.78rem;
+    color: #475569;
+  }
+
+  .mdb-retire-meta b {
+    color: #0f172a;
+    font-weight: 700;
+  }
+
+  .mdb-pill-purple {
+    background: #f5f3ff;
+    color: #6d28d9;
+    border: 1px solid #ddd6fe;
+  }
+
+  [data-theme="dark"] .mdb-kpi-retire-now {
+    --kpi-bg: rgba(124, 58, 237, 0.18);
+    --kpi-color: #c4b5fd;
+  }
+
+  [data-theme="dark"] .mdb-kpi-retire-next {
+    --kpi-bg: rgba(2, 132, 199, 0.18);
+    --kpi-color: #7dd3fc;
+  }
+
+  [data-theme="dark"] .mdb-retire-meta {
+    color: #94a3b8;
+  }
+
+  [data-theme="dark"] .mdb-retire-meta b {
+    color: #e2e8f0;
+  }
+
+  [data-theme="dark"] .mdb-pill-purple {
+    background: rgba(139, 92, 246, 0.18);
+    color: #c4b5fd;
+    border-color: rgba(139, 92, 246, 0.35);
+  }
+
+  .mdb-retire-modal-wrap {
+    max-height: 55vh;
+    overflow: auto;
+  }
+
+  .mdb-retire-note {
+    margin: 12px 0 0;
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+
+  [data-theme="dark"] .mdb-retire-note {
+    color: #94a3b8;
+  }
 }

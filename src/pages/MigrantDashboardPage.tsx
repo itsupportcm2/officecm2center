@@ -1,6 +1,8 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PanelSkeleton } from "../components/ui";
+import { Modal, PanelSkeleton } from "../components/ui";
+import { bangkokDateKey } from "../utils/date";
+import { computeRetirementSummary } from "../utils/migrantRetirement";
 import {
   AlertOctagon,
   AlertTriangle,
@@ -94,6 +96,7 @@ export function MigrantDashboardPage() {
   const [genderFilter, setGenderFilter] = useState<"all" | "MALE" | "FEMALE">("all");
   const [watchPage, setWatchPage] = useState(1);
   const [watchPageSize, setWatchPageSize] = useState(20);
+  const [retirementModal, setRetirementModal] = useState<"this_year" | "next_year" | null>(null);
 
   const load = async (force = false) => {
     try {
@@ -271,6 +274,13 @@ export function MigrantDashboardPage() {
     const nearest = wpNearest ?? cardNearest;
     return { total, expiredCount, due30Count, nearest, wpNearest, cardNearest };
   }, [tenYearWorkPermitRows, tenYearCardFallbackRows]);
+
+  const retirementSummary = useMemo(
+    () => computeRetirementSummary(workers, bangkokDateKey()),
+    [workers],
+  );
+  const currentYearBE = retirementSummary.currentYear + 543;
+  const nextYearBE = retirementSummary.nextYear + 543;
 
   // Document types distribution
   const docTypeStats = useMemo(() => {
@@ -708,6 +718,121 @@ export function MigrantDashboardPage() {
                     ? "หมดวันนี้"
                     : `อีก ${formatDays(tenYearWorkPermitSummary.nearest.days)}`}
             </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Retirement Tracker Grid (Age 60: This Year & Next Year) */}
+      <section className="mdb-retirement-grid">
+        <div
+          className="mdb-kpi-card mdb-kpi-retire-now mdb-kpi-clickable"
+          role="button"
+          tabIndex={0}
+          onClick={() => setRetirementModal("this_year")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setRetirementModal("this_year");
+            }
+          }}
+          title={`คลิกเพื่อดูรายชื่อพนักงานที่อายุครบหรือเกิน 60 ปี ในปี พ.ศ. ${currentYearBE}`}
+        >
+          <div className="mdb-kpi-top">
+            <span className="mdb-kpi-title">
+              เกษียณปีนี้ พ.ศ. {currentYearBE} (ครบ/เกิน 60 ปี)
+            </span>
+            <div className="mdb-kpi-icon-wrap">
+              <UserCheck size={20} />
+            </div>
+          </div>
+          <div className="mdb-kpi-val-row">
+            <span className="mdb-kpi-val" style={{ color: "#7c3aed" }}>
+              {retirementSummary.thisYearList.length.toLocaleString("th-TH")}
+            </span>
+            <span className="mdb-kpi-unit">คน</span>
+          </div>
+          <div className="mdb-retire-meta">
+            <span>
+              {retirementSummary.thisYearList.length > 0 ? (
+                <>
+                  วันครบกำหนดแรก:{" "}
+                  <b>{thaiDate(retirementSummary.thisYearList[0].retirementDate)}</b>
+                </>
+              ) : (
+                "ไม่มีพนักงานครบเกษียณในปีนี้"
+              )}
+            </span>
+            {retirementSummary.over60Count > 0 && (
+              <span className="mdb-kpi-pill mdb-pill-danger">
+                เกิน 60 ปีแล้ว {retirementSummary.over60Count} คน
+              </span>
+            )}
+          </div>
+          <div className="mdb-kpi-footer">
+            <span>
+              {retirementSummary.missingBirthDateCount > 0
+                ? `ไม่ระบุวันเกิด ${retirementSummary.missingBirthDateCount} คน`
+                : "คลิกเพื่อดูรายชื่อพนักงาน"}
+            </span>
+            <span className="mdb-kpi-pill mdb-pill-purple">ดูรายชื่อ</span>
+          </div>
+        </div>
+
+        <div
+          className="mdb-kpi-card mdb-kpi-retire-next mdb-kpi-clickable"
+          role="button"
+          tabIndex={0}
+          onClick={() => setRetirementModal("next_year")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setRetirementModal("next_year");
+            }
+          }}
+          title={`คลิกเพื่อดูรายชื่อพนักงานที่จะอายุครบ 60 ปี ในปี พ.ศ. ${nextYearBE}`}
+        >
+          <div className="mdb-kpi-top">
+            <span className="mdb-kpi-title">
+              เกษียณปีหน้า พ.ศ. {nextYearBE} (ครบ 60 ปี)
+            </span>
+            <div className="mdb-kpi-icon-wrap">
+              <Calendar size={20} />
+            </div>
+          </div>
+          <div className="mdb-kpi-val-row">
+            <span className="mdb-kpi-val" style={{ color: "#0284c7" }}>
+              {retirementSummary.nextYearList.length.toLocaleString("th-TH")}
+            </span>
+            <span className="mdb-kpi-unit">คน</span>
+          </div>
+          <div className="mdb-retire-meta">
+            <span>
+              {retirementSummary.nextYearList.length > 0 ? (
+                <>
+                  วันครบกำหนดแรก:{" "}
+                  <b>{thaiDate(retirementSummary.nextYearList[0].retirementDate)}</b>
+                </>
+              ) : (
+                "ไม่มีพนักงานครบเกษียณในปีหน้า"
+              )}
+            </span>
+            {retirementSummary.nextYearList.length > 0 && (
+              <span>
+                (
+                {
+                  new Set(
+                    retirementSummary.nextYearList.map(
+                      (e) => e.worker.department || "-",
+                    ),
+                  ).size
+                }{" "}
+                แผนก)
+              </span>
+            )}
+          </div>
+          <div className="mdb-kpi-footer">
+            <span>เตรียมแผนทดแทนกำลังคนล่วงหน้า</span>
+            <span className="mdb-kpi-pill mdb-pill-info">ดูรายชื่อ</span>
           </div>
         </div>
       </section>
@@ -1246,6 +1371,105 @@ export function MigrantDashboardPage() {
           </div>
         )}
       </section>
+
+      {retirementModal && (() => {
+        const list =
+          retirementModal === "this_year"
+            ? retirementSummary.thisYearList
+            : retirementSummary.nextYearList;
+        const modalTitle =
+          retirementModal === "this_year"
+            ? `รายชื่อพนักงานเกษียณปีนี้ พ.ศ. ${currentYearBE} (${list.length} คน)`
+            : `รายชื่อพนักงานเกษียณปีหน้า พ.ศ. ${nextYearBE} (${list.length} คน)`;
+        return (
+          <Modal title={modalTitle} onClose={() => setRetirementModal(null)}>
+            <div className="modal-body">
+              {list.length === 0 ? (
+                <p className="muted">ไม่มีรายชื่อพนักงานในเงื่อนไขนี้</p>
+              ) : (
+                <div className="table-wrap mdb-retire-modal-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ลำดับ</th>
+                        <th>รหัส</th>
+                        <th>ชื่อ-สกุล</th>
+                        <th>แผนก</th>
+                        <th>วันเกิด</th>
+                        <th>อายุ</th>
+                        <th>วันครบ 60 ปี</th>
+                        <th>สถานะ</th>
+                        <th style={{ textAlign: "right" }}>จัดการ</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {list.map((entry, idx) => (
+                        <tr key={entry.worker.id}>
+                          <td className="mono">{idx + 1}</td>
+                          <td className="mono">
+                            <b>{entry.worker.employeeCode}</b>
+                          </td>
+                          <td>{entry.worker.fullName}</td>
+                          <td>{entry.worker.department || "-"}</td>
+                          <td className="mono">{thaiDate(entry.birthDate)}</td>
+                          <td className="mono">{entry.currentAge} ปี</td>
+                          <td className="mono">{thaiDate(entry.retirementDate)}</td>
+                          <td>
+                            <span
+                              className={`mdb-kpi-pill ${
+                                entry.isOver60Year
+                                  ? "mdb-pill-danger"
+                                  : retirementModal === "this_year"
+                                    ? "mdb-pill-purple"
+                                    : "mdb-pill-info"
+                              }`}
+                            >
+                              {entry.isOver60Year
+                                ? "เกิน 60 ปี"
+                                : retirementModal === "this_year"
+                                  ? "ครบ 60 ปีนี้"
+                                  : "ครบ 60 ปีหน้า"}
+                            </span>
+                          </td>
+                          <td style={{ textAlign: "right" }}>
+                            <button
+                              type="button"
+                              className="mdb-btn-inspect"
+                              onClick={() => {
+                                setRetirementModal(null);
+                                navigate(
+                                  `/migrant-workers?worker=${encodeURIComponent(entry.worker.employeeCode)}`,
+                                );
+                              }}
+                            >
+                              <ExternalLink size={13} />
+                              <span>ดูข้อมูล</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {retirementSummary.missingBirthDateCount > 0 && (
+                <p className="mdb-retire-note">
+                  หมายเหตุ: มีพนักงานที่ยังไม่ได้ระบุวันเกิดในระบบ {retirementSummary.missingBirthDateCount} คน (ไม่ได้รวมในยอดนี้)
+                </p>
+              )}
+            </div>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={() => setRetirementModal(null)}
+              >
+                ปิด
+              </button>
+            </div>
+          </Modal>
+        );
+      })()}
     </div>
   );
 }

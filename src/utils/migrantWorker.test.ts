@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatNationalId, validateMigrantDocument } from "../services/migrantWorkerService";
+import {
+  formatNationalId,
+  validateMigrantDocument,
+  type ForeignWorker,
+} from "../services/migrantWorkerService";
 import { EXPORT_HEADERS, parseDate } from "./migrantWorkerIO";
+import { computeRetirementSummary } from "./migrantRetirement";
 import {
   formatTypingThaiDate,
   isIsoInRange,
@@ -198,5 +203,63 @@ describe("EXPORT_HEADERS", () => {
   it("contains all 21 columns including phone", () => {
     expect(EXPORT_HEADERS).toHaveLength(21);
     expect(EXPORT_HEADERS).toContain("เบอร์โทรศัพท์");
+  });
+});
+
+describe("computeRetirementSummary", () => {
+  const makeWorker = (
+    id: string,
+    employeeCode: string,
+    birthDate: string | null,
+    isActive = true,
+  ): ForeignWorker => ({
+    id,
+    employeeCode,
+    fullName: `Worker ${employeeCode}`,
+    phone: "",
+    nationality: "เมียนมา",
+    department: "PR",
+    organizationUnit: "",
+    nationalId: "1-2345-67890-12-3",
+    title: "นาย",
+    birthDate,
+    position: "",
+    note: "",
+    isActive,
+    createdAt: "2024-01-01T00:00:00Z",
+    updatedAt: "2024-01-01T00:00:00Z",
+  });
+
+  it("groups age-60 this year (including >60 active), age-60 next year, and tracks missing birthdates", () => {
+    const workers: ForeignWorker[] = [
+      // Turning 60 later this year (1966-12-15 -> retires 2026-12-15, currently 59 on 2026-12-01)
+      makeWorker("w1", "102", "1966-12-15", true),
+      // Already >60 (1964-05-10 -> retired 2024-05-10, currently 62)
+      makeWorker("w2", "101", "1964-05-10", true),
+      // Turning 60 next year (1967-04-20 -> retires 2027-04-20)
+      makeWorker("w3", "103", "1967-04-20", true),
+      // Younger worker (1990-01-01) -> excluded
+      makeWorker("w4", "104", "1990-01-01", true),
+      // Inactive worker turning 60 this year -> excluded
+      makeWorker("w5", "105", "1966-03-01", false),
+      // Active worker without birthDate -> counted in missingBirthDateCount
+      makeWorker("w6", "106", null, true),
+    ];
+
+    const summary = computeRetirementSummary(workers, "2026-12-01");
+    expect(summary.currentYear).toBe(2026);
+    expect(summary.nextYear).toBe(2027);
+    expect(summary.over60Count).toBe(1);
+    expect(summary.missingBirthDateCount).toBe(1);
+
+    expect(summary.thisYearList.map((e) => e.worker.id)).toEqual(["w2", "w1"]);
+    expect(summary.thisYearList[0].isOver60Year).toBe(true);
+    expect(summary.thisYearList[0].currentAge).toBe(62);
+    expect(summary.thisYearList[1].isOver60Year).toBe(false);
+    expect(summary.thisYearList[1].currentAge).toBe(59);
+
+    expect(summary.nextYearList.map((e) => e.worker.id)).toEqual(["w3"]);
+    expect(summary.nextYearList[0].retirementDate).toBe("2027-04-20");
+    expect(summary.nextYearList[0].isOver60Year).toBe(false);
   });
 });
