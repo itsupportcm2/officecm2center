@@ -11,9 +11,18 @@ export interface RetirementWorkerEntry {
   isOver60Year: boolean;
 }
 
+export interface RetirementYearBucket {
+  offset: number;
+  year: number;
+  yearBE: number;
+  entries: RetirementWorkerEntry[];
+  over60Count: number;
+}
+
 export interface RetirementSummary {
   currentYear: number;
   nextYear: number;
+  years: RetirementYearBucket[];
   thisYearList: RetirementWorkerEntry[];
   over60Count: number;
   nextYearList: RetirementWorkerEntry[];
@@ -53,21 +62,28 @@ function compareEntries(a: RetirementWorkerEntry, b: RetirementWorkerEntry): num
 
 /**
  * Compute active workers reaching age 60 (or already past age 60) in the reference year,
- * and workers reaching age 60 in the following year.
+ * plus buckets for the next `lookaheadYears` years.
  */
 export function computeRetirementSummary(
   workers: ForeignWorker[],
   referenceIsoDate: string,
+  lookaheadYears = 3,
 ): RetirementSummary {
   const ref = parseIsoYmd(referenceIsoDate);
   const currentYear = ref?.year ?? new Date().getFullYear();
   const refMonth = ref?.month ?? new Date().getMonth() + 1;
   const refDay = ref?.day ?? new Date().getDate();
   const nextYear = currentYear + 1;
+  const span = Math.max(0, Math.floor(lookaheadYears));
 
-  const thisYearList: RetirementWorkerEntry[] = [];
-  const nextYearList: RetirementWorkerEntry[] = [];
-  let over60Count = 0;
+  const years: RetirementYearBucket[] = Array.from({ length: span + 1 }, (_, offset) => ({
+    offset,
+    year: currentYear + offset,
+    yearBE: currentYear + offset + 543,
+    entries: [],
+    over60Count: 0,
+  }));
+
   let missingBirthDateCount = 0;
 
   for (const worker of workers) {
@@ -86,8 +102,8 @@ export function computeRetirementSummary(
 
     if (retirementYear <= currentYear) {
       const isOver60Year = retirementYear < currentYear;
-      if (isOver60Year) over60Count += 1;
-      thisYearList.push({
+      if (isOver60Year) years[0].over60Count += 1;
+      years[0].entries.push({
         worker,
         birthDate: worker.birthDate!,
         retirementDate,
@@ -95,8 +111,8 @@ export function computeRetirementSummary(
         currentAge,
         isOver60Year,
       });
-    } else if (retirementYear === nextYear) {
-      nextYearList.push({
+    } else if (retirementYear <= currentYear + span) {
+      years[retirementYear - currentYear].entries.push({
         worker,
         birthDate: worker.birthDate!,
         retirementDate,
@@ -107,15 +123,17 @@ export function computeRetirementSummary(
     }
   }
 
-  thisYearList.sort(compareEntries);
-  nextYearList.sort(compareEntries);
+  for (const bucket of years) {
+    bucket.entries.sort(compareEntries);
+  }
 
   return {
     currentYear,
     nextYear,
-    thisYearList,
-    over60Count,
-    nextYearList,
+    years,
+    thisYearList: years[0].entries,
+    over60Count: years[0].over60Count,
+    nextYearList: years[1]?.entries ?? [],
     missingBirthDateCount,
   };
 }

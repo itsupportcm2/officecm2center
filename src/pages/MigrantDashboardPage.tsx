@@ -96,7 +96,7 @@ export function MigrantDashboardPage() {
   const [genderFilter, setGenderFilter] = useState<"all" | "MALE" | "FEMALE">("all");
   const [watchPage, setWatchPage] = useState(1);
   const [watchPageSize, setWatchPageSize] = useState(20);
-  const [retirementModal, setRetirementModal] = useState<"this_year" | "next_year" | null>(null);
+  const [retirementModal, setRetirementModal] = useState<number | null>(null);
 
   const load = async (force = false) => {
     try {
@@ -276,11 +276,9 @@ export function MigrantDashboardPage() {
   }, [tenYearWorkPermitRows, tenYearCardFallbackRows]);
 
   const retirementSummary = useMemo(
-    () => computeRetirementSummary(workers, bangkokDateKey()),
+    () => computeRetirementSummary(workers, bangkokDateKey(), 3),
     [workers],
   );
-  const currentYearBE = retirementSummary.currentYear + 543;
-  const nextYearBE = retirementSummary.nextYear + 543;
 
   // Document types distribution
   const docTypeStats = useMemo(() => {
@@ -722,7 +720,7 @@ export function MigrantDashboardPage() {
         </div>
       </section>
 
-      {/* Compact Retirement Tracker Ribbon Bar (Age 60: This Year & Next Year) */}
+      {/* Compact Retirement Tracker Ribbon Bar (Age 60: This Year + 3 Years Ahead) */}
       <section className="mdb-retirement-bar">
         <div className="mdb-retire-brand">
           <div className="mdb-retire-brand-icon">
@@ -733,78 +731,54 @@ export function MigrantDashboardPage() {
             <div className="mdb-retire-brand-sub">
               {retirementSummary.missingBirthDateCount > 0
                 ? `ไม่ระบุวันเกิด ${retirementSummary.missingBirthDateCount} คน`
-                : "คำนวณจากวันเกิดพนักงานที่ใช้งาน"}
+                : "ปีนี้ + ล่วงหน้า 3 ปี"}
             </div>
           </div>
         </div>
 
         <div className="mdb-retire-tiles">
-          <button
-            type="button"
-            className="mdb-retire-tile is-now"
-            onClick={() => setRetirementModal("this_year")}
-            title={`คลิกเพื่อดูรายชื่อพนักงานที่อายุครบหรือเกิน 60 ปี ในปี พ.ศ. ${currentYearBE}`}
-          >
-            <div className="mdb-retire-tile-info">
-              <div className="mdb-retire-tile-head">
-                <span>เกษียณปีนี้ พ.ศ. {currentYearBE}</span>
-                {retirementSummary.over60Count > 0 && (
-                  <span className="mdb-kpi-pill mdb-pill-danger">
-                    เกิน 60 ปี: {retirementSummary.over60Count}
+          {retirementSummary.years.map((bucket) => {
+            const prefix =
+              bucket.offset === 0
+                ? "ปีนี้"
+                : bucket.offset === 1
+                  ? "ปีหน้า"
+                  : `อีก ${bucket.offset} ปี`;
+            return (
+              <button
+                key={bucket.year}
+                type="button"
+                className={`mdb-retire-tile is-y${bucket.offset}`}
+                onClick={() => setRetirementModal(bucket.offset)}
+                title={`คลิกเพื่อดูรายชื่อพนักงานเกษียณอายุ 60 ปี ประจำปี พ.ศ. ${bucket.yearBE}`}
+              >
+                <div className="mdb-retire-tile-info">
+                  <div className="mdb-retire-tile-head">
+                    <span>
+                      {prefix} {bucket.yearBE}
+                    </span>
+                    {bucket.offset === 0 && bucket.over60Count > 0 && (
+                      <span className="mdb-kpi-pill mdb-pill-danger">
+                        เกิน 60: {bucket.over60Count}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mdb-retire-tile-sub">
+                    {bucket.entries.length > 0
+                      ? `แรกสุด: ${thaiDate(bucket.entries[0].retirementDate)}`
+                      : "ไม่มีผู้เกษียณ"}
+                  </div>
+                </div>
+                <div className="mdb-retire-tile-stat">
+                  <span className="mdb-retire-tile-val">
+                    {bucket.entries.length.toLocaleString("th-TH")}
                   </span>
-                )}
-              </div>
-              <div className="mdb-retire-tile-sub">
-                {retirementSummary.thisYearList.length > 0
-                  ? `ครบกำหนดแรก: ${thaiDate(retirementSummary.thisYearList[0].retirementDate)}`
-                  : "ไม่มีผู้เกษียณในปีนี้"}
-              </div>
-            </div>
-            <div className="mdb-retire-tile-stat">
-              <span className="mdb-retire-tile-val">
-                {retirementSummary.thisYearList.length.toLocaleString("th-TH")}
-              </span>
-              <span className="mdb-retire-tile-unit">คน</span>
-              <ExternalLink size={14} className="mdb-retire-tile-icon" />
-            </div>
-          </button>
-
-          <button
-            type="button"
-            className="mdb-retire-tile is-next"
-            onClick={() => setRetirementModal("next_year")}
-            title={`คลิกเพื่อดูรายชื่อพนักงานที่จะอายุครบ 60 ปี ในปี พ.ศ. ${nextYearBE}`}
-          >
-            <div className="mdb-retire-tile-info">
-              <div className="mdb-retire-tile-head">
-                <span>เกษียณปีหน้า พ.ศ. {nextYearBE}</span>
-                {retirementSummary.nextYearList.length > 0 && (
-                  <span className="mdb-kpi-pill mdb-pill-info">
-                    {
-                      new Set(
-                        retirementSummary.nextYearList.map(
-                          (e) => e.worker.department || "-",
-                        ),
-                      ).size
-                    }{" "}
-                    แผนก
-                  </span>
-                )}
-              </div>
-              <div className="mdb-retire-tile-sub">
-                {retirementSummary.nextYearList.length > 0
-                  ? `ครบกำหนดแรก: ${thaiDate(retirementSummary.nextYearList[0].retirementDate)}`
-                  : "ไม่มีผู้เกษียณในปีหน้า"}
-              </div>
-            </div>
-            <div className="mdb-retire-tile-stat">
-              <span className="mdb-retire-tile-val">
-                {retirementSummary.nextYearList.length.toLocaleString("th-TH")}
-              </span>
-              <span className="mdb-retire-tile-unit">คน</span>
-              <ExternalLink size={14} className="mdb-retire-tile-icon" />
-            </div>
-          </button>
+                  <span className="mdb-retire-tile-unit">คน</span>
+                  <ExternalLink size={13} className="mdb-retire-tile-icon" />
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -1343,15 +1317,20 @@ export function MigrantDashboardPage() {
         )}
       </section>
 
-      {retirementModal && (() => {
-        const list =
-          retirementModal === "this_year"
-            ? retirementSummary.thisYearList
-            : retirementSummary.nextYearList;
+      {retirementModal !== null && (() => {
+        const bucket = retirementSummary.years[retirementModal];
+        if (!bucket) return null;
+        const list = bucket.entries;
         const modalTitle =
-          retirementModal === "this_year"
-            ? `รายชื่อพนักงานเกษียณปีนี้ พ.ศ. ${currentYearBE} (${list.length} คน)`
-            : `รายชื่อพนักงานเกษียณปีหน้า พ.ศ. ${nextYearBE} (${list.length} คน)`;
+          bucket.offset === 0 && bucket.over60Count > 0
+            ? `รายชื่อพนักงานเกษียณ ปี พ.ศ. ${bucket.yearBE} (รวมเกิน 60 ปี) — ${list.length} คน`
+            : `รายชื่อพนักงานเกษียณ ปี พ.ศ. ${bucket.yearBE} (${list.length} คน)`;
+        const pillToneByOffset = [
+          "mdb-pill-purple",
+          "mdb-pill-info",
+          "mdb-pill-success",
+          "mdb-pill-warning",
+        ] as const;
         return (
           <Modal title={modalTitle} onClose={() => setRetirementModal(null)}>
             <div className="modal-body">
@@ -1390,16 +1369,12 @@ export function MigrantDashboardPage() {
                               className={`mdb-kpi-pill ${
                                 entry.isOver60Year
                                   ? "mdb-pill-danger"
-                                  : retirementModal === "this_year"
-                                    ? "mdb-pill-purple"
-                                    : "mdb-pill-info"
+                                  : pillToneByOffset[bucket.offset] ?? "mdb-pill-info"
                               }`}
                             >
                               {entry.isOver60Year
                                 ? "เกิน 60 ปี"
-                                : retirementModal === "this_year"
-                                  ? "ครบ 60 ปีนี้"
-                                  : "ครบ 60 ปีหน้า"}
+                                : `ครบ 60 ปี พ.ศ. ${bucket.yearBE}`}
                             </span>
                           </td>
                           <td style={{ textAlign: "right" }}>

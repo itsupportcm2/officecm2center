@@ -2138,7 +2138,7 @@
     align-items: center;
     gap: 10px;
     flex: 0 0 auto;
-    min-width: 195px;
+    min-width: 165px;
   }
 
   .mdb-retire-brand-icon {
@@ -2170,8 +2170,8 @@
   .mdb-retire-tiles {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
     min-width: 0;
   }
 
@@ -2179,36 +2179,59 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 10px 14px;
+    gap: 8px;
+    padding: 9px 11px;
     border-radius: 12px;
     border: 1px solid transparent;
     text-align: left;
     cursor: pointer;
     font-family: inherit;
+    min-width: 0;
     transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   }
 
-  .mdb-retire-tile.is-now {
+  .mdb-retire-tile.is-y0 {
     background: #f5f3ff;
     border-color: #ddd6fe;
   }
 
-  .mdb-retire-tile.is-now:hover {
+  .mdb-retire-tile.is-y0:hover {
     transform: translateY(-1px);
     border-color: #c4b5fd;
     box-shadow: 0 6px 14px -4px rgba(124, 58, 237, 0.18);
   }
 
-  .mdb-retire-tile.is-next {
+  .mdb-retire-tile.is-y1 {
     background: #f0f9ff;
     border-color: #bae6fd;
   }
 
-  .mdb-retire-tile.is-next:hover {
+  .mdb-retire-tile.is-y1:hover {
     transform: translateY(-1px);
     border-color: #7dd3fc;
     box-shadow: 0 6px 14px -4px rgba(2, 132, 199, 0.18);
+  }
+
+  .mdb-retire-tile.is-y2 {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+
+  .mdb-retire-tile.is-y2:hover {
+    transform: translateY(-1px);
+    border-color: #86efac;
+    box-shadow: 0 6px 14px -4px rgba(5, 150, 105, 0.16);
+  }
+
+  .mdb-retire-tile.is-y3 {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+
+  .mdb-retire-tile.is-y3:hover {
+    transform: translateY(-1px);
+    border-color: #fcd34d;
+    box-shadow: 0 6px 14px -4px rgba(217, 119, 6, 0.16);
   }
 
   .mdb-retire-tile-info {
@@ -2221,15 +2244,15 @@
   .mdb-retire-tile-head {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
-    font-size: 0.8rem;
+    font-size: 0.77rem;
     font-weight: 700;
     color: #1e293b;
   }
 
   .mdb-retire-tile-sub {
-    font-size: 0.73rem;
+    font-size: 0.7rem;
     color: #64748b;
     white-space: nowrap;
     overflow: hidden;
@@ -2239,34 +2262,42 @@
   .mdb-retire-tile-stat {
     display: inline-flex;
     align-items: baseline;
-    gap: 4px;
+    gap: 3px;
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
   }
 
   .mdb-retire-tile-val {
-    font-size: 1.45rem;
+    font-size: 1.32rem;
     font-weight: 800;
     line-height: 1;
   }
 
-  .mdb-retire-tile.is-now .mdb-retire-tile-val {
+  .mdb-retire-tile.is-y0 .mdb-retire-tile-val {
     color: #6d28d9;
   }
 
-  .mdb-retire-tile.is-next .mdb-retire-tile-val {
+  .mdb-retire-tile.is-y1 .mdb-retire-tile-val {
     color: #0369a1;
   }
 
+  .mdb-retire-tile.is-y2 .mdb-retire-tile-val {
+    color: #047857;
+  }
+
+  .mdb-retire-tile.is-y3 .mdb-retire-tile-val {
+    color: #b45309;
+  }
+
   .mdb-retire-tile-unit {
-    font-size: 0.76rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: #64748b;
   }
 
   .mdb-retire-tile-icon {
     color: #64748b;
-    margin-left: 2px;
+    margin-left: 1px;
     align-self: center;
   }
 
@@ -2309,22 +2340,40 @@
     color: #94a3b8;
   }
 
-  [data-theme="dark"] .mdb-retire-tile.is-now {
+  [data-theme="dark"] .mdb-retire-tile.is-y0 {
     background: rgba(124, 58, 237, 0.14);
     border-color: rgba(167, 139, 250, 0.3);
   }
 
-  [data-theme="dark"] .mdb-retire-tile.is-now .mdb-retire-tile-val {
+  [data-theme="dark"] .mdb-retire-tile.is-y0 .mdb-retire-tile-val {
     color: #c4b5fd;
   }
 
-  [data-theme="dark"] .mdb-retire-tile.is-next {
+  [data-theme="dark"] .mdb-retire-tile.is-y1 {
     background: rgba(2, 132, 199, 0.14);
     border-color: rgba(56, 189, 248, 0.3);
   }
 
-  [data-theme="dark"] .mdb-retire-tile.is-next .mdb-retire-tile-val {
+  [data-theme="dark"] .mdb-retire-tile.is-y1 .mdb-retire-tile-val {
     color: #7dd3fc;
+  }
+
+  [data-theme="dark"] .mdb-retire-tile.is-y2 {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(52, 211, 153, 0.3);
+  }
+
+  [data-theme="dark"] .mdb-retire-tile.is-y2 .mdb-retire-tile-val {
+    color: #6ee7b7;
+  }
+
+  [data-theme="dark"] .mdb-retire-tile.is-y3 {
+    background: rgba(217, 119, 6, 0.14);
+    border-color: rgba(245, 158, 11, 0.32);
+  }
+
+  [data-theme="dark"] .mdb-retire-tile.is-y3 .mdb-retire-tile-val {
+    color: #fcd34d;
   }
 
   [data-theme="dark"] .mdb-pill-purple {
@@ -2333,14 +2382,18 @@
     border-color: rgba(139, 92, 246, 0.38);
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 1120px) {
     .mdb-retirement-bar {
       flex-direction: column;
       align-items: stretch;
     }
+
+    .mdb-retire-tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 560px) {
     .mdb-retire-tiles {
       grid-template-columns: 1fr;
     }
