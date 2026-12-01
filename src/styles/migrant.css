@@ -646,7 +646,7 @@
 .mdb-dept-list {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 8px;
 }
 
 .mdb-dept-row {

@@ -292,7 +292,7 @@ export function MigrantDashboardPage() {
     });
   }, [activeDocs]);
 
-  // Department ranking (Top 8)
+  // Department ranking (all active departments)
   const deptStats = useMemo(() => {
     const counts = new Map<string, number>();
     for (const w of activeWorkers) {
@@ -301,8 +301,7 @@ export function MigrantDashboardPage() {
     }
     const max = Math.max(1, ...Array.from(counts.values()));
     return [...counts.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([name, count]) => ({ name, count, max }));
   }, [activeWorkers]);
 
@@ -921,7 +920,7 @@ export function MigrantDashboardPage() {
               </div>
               <div>
                 <h2>พนักงานตามแผนก</h2>
-                <p>จำนวนแรงงานต่างด้าวแยกตามแผนก</p>
+                <p>จำนวนแรงงานต่างด้าวแยกตามแผนก (ทั้งหมด {deptStats.length} แผนก)</p>
               </div>
             </div>
           </div>
