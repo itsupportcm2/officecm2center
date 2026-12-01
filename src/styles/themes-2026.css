@@ -2399,9 +2399,48 @@
     }
   }
 
+  .modal.modal-wide {
+    width: min(1140px, calc(100vw - 32px));
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal.modal-wide > .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
   .mdb-retire-modal-wrap {
-    max-height: 55vh;
+    max-height: 68vh;
     overflow: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  .mdb-retire-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .mdb-retire-table th,
+  .mdb-retire-table td {
+    padding: 10px 12px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .mdb-retire-table td:nth-child(3) {
+    white-space: normal;
+    min-width: 170px;
+  }
+
+  [data-theme="dark"] .mdb-retire-modal-wrap {
+    border-color: rgba(51, 65, 85, 0.7);
   }
 
   .mdb-retire-note {

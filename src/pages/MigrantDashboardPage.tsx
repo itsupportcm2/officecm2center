@@ -1331,13 +1331,13 @@ export function MigrantDashboardPage() {
           "mdb-pill-warning",
         ] as const;
         return (
-          <Modal title={modalTitle} onClose={() => setRetirementModal(null)}>
+          <Modal title={modalTitle} className="modal-wide" onClose={() => setRetirementModal(null)}>
             <div className="modal-body">
               {list.length === 0 ? (
                 <p className="muted">ไม่มีรายชื่อพนักงานในเงื่อนไขนี้</p>
               ) : (
                 <div className="table-wrap mdb-retire-modal-wrap">
-                  <table>
+                  <table className="mdb-retire-table">
                     <thead>
                       <tr>
                         <th>ลำดับ</th>
