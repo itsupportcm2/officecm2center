@@ -19,6 +19,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   TrendingUp,
+  User,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -94,9 +95,15 @@ export function MigrantDashboardPage() {
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const [deptFilter, setDeptFilter] = useState("all");
   const [genderFilter, setGenderFilter] = useState<"all" | "MALE" | "FEMALE">("all");
+  const [docTypeFilter, setDocTypeFilter] = useState<"all" | MigrantDocumentType>("all");
+  const [hoveredDocType, setHoveredDocType] = useState<MigrantDocumentType | null>(null);
   const [watchPage, setWatchPage] = useState(1);
   const [watchPageSize, setWatchPageSize] = useState(20);
   const [retirementModal, setRetirementModal] = useState<number | null>(null);
+
+  const scrollToWatchlist = () => {
+    document.getElementById("mdb-watchlist")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const load = async (force = false) => {
     try {
@@ -338,11 +345,15 @@ export function MigrantDashboardPage() {
     }
 
     if (deptFilter !== "all") {
-      list = list.filter((r) => r.worker.department === deptFilter);
+      list = list.filter((r) => (r.worker.department || "ไม่ระบุ") === deptFilter);
     }
 
     if (genderFilter !== "all") {
       list = list.filter((r) => getWorkerGender(r.worker) === genderFilter);
+    }
+
+    if (docTypeFilter !== "all") {
+      list = list.filter((r) => r.doc.documentType === docTypeFilter);
     }
 
     if (deferredSearchQuery.trim()) {
@@ -352,6 +363,7 @@ export function MigrantDashboardPage() {
           r.worker.fullName.toLowerCase().includes(q) ||
           r.worker.employeeCode.toLowerCase().includes(q) ||
           r.worker.department.toLowerCase().includes(q) ||
+          (r.worker.nationality || "ไม่ระบุ").toLowerCase().includes(q) ||
           r.doc.documentNumber.toLowerCase().includes(q) ||
           r.field.toLowerCase().includes(q),
       );
@@ -363,6 +375,7 @@ export function MigrantDashboardPage() {
     activeTab,
     deptFilter,
     genderFilter,
+    docTypeFilter,
     deferredSearchQuery,
     expired,
     passportDueSoon30,
@@ -371,7 +384,7 @@ export function MigrantDashboardPage() {
 
   useEffect(() => {
     setWatchPage(1);
-  }, [activeTab, deptFilter, genderFilter, searchQuery, watchPageSize]);
+  }, [activeTab, deptFilter, genderFilter, docTypeFilter, searchQuery, watchPageSize]);
 
   const watchPages = Math.max(1, Math.ceil(filteredRows.length / watchPageSize));
   const pagedRows = useMemo(
@@ -466,7 +479,11 @@ export function MigrantDashboardPage() {
           </div>
           <div className="mdb-kpi-footer">
             <span style={{ fontWeight: 600 }} className="mdb-kpi-subtext">
-              👨 ชาย {genderStats.male} • 👩 หญิง {genderStats.female}
+              <span className="gender-dot is-male" aria-hidden="true" />
+              ชาย {genderStats.male}
+              <span className="gender-sep" aria-hidden="true">·</span>
+              <span className="gender-dot is-female" aria-hidden="true" />
+              หญิง {genderStats.female}
             </span>
             <span className="mdb-kpi-pill mdb-pill-info">
               ใช้งานอยู่
@@ -529,7 +546,7 @@ export function MigrantDashboardPage() {
             </div>
           </div>
           <div className="mdb-kpi-val-row">
-            <span className="mdb-kpi-val" style={{ color: "#dc2626" }}>
+            <span className="mdb-kpi-val val-danger">
               {expired.length.toLocaleString("th-TH")}
             </span>
             <span className="mdb-kpi-unit">รายการ</span>
@@ -566,7 +583,7 @@ export function MigrantDashboardPage() {
             </div>
           </div>
           <div className="mdb-kpi-val-row">
-            <span className="mdb-kpi-val" style={{ color: "#ea580c" }}>
+            <span className="mdb-kpi-val val-warning">
               {passportDueSummary.totalCards.toLocaleString("th-TH")}
             </span>
             <span className="mdb-kpi-unit">ฉบับ</span>
@@ -666,7 +683,7 @@ export function MigrantDashboardPage() {
             </div>
           </div>
           <div className="mdb-kpi-val-row">
-            <span className="mdb-kpi-val" style={{ color: "#d97706" }}>
+            <span className="mdb-kpi-val val-amber">
               {tenYearWorkPermitSummary.total.toLocaleString("th-TH")}
             </span>
             <span className="mdb-kpi-unit">ฉบับ</span>
@@ -781,20 +798,21 @@ export function MigrantDashboardPage() {
         </div>
       </section>
 
-      {/* Visual Analytics Grid: 4 Panels including Gender */}
+      {/* Visual Analytics Grid: 4 Interactive Drill-Down Panels */}
       <section className="mdb-analytics-grid">
         {/* Panel 1: Gender Distribution */}
         <div className="mdb-panel">
           <div className="mdb-panel-header">
             <div className="mdb-panel-title">
-              <div className="mdb-panel-title-icon" style={{ background: "#fdf2f8", color: "#db2777" }}>
-                <Users size={18} />
+              <div className="mdb-panel-title-icon mdb-panel-icon-pink">
+                <Users size={18} aria-hidden="true" />
               </div>
               <div>
                 <h2>สัดส่วนเพศ (ชาย / หญิง)</h2>
                 <p>จำนวนแรงงานจำแนกตามเพศ</p>
               </div>
             </div>
+            <span className="mdb-panel-drill-hint">คลิกเพื่อกรอง</span>
           </div>
 
           <div className="mdb-gender-box">
@@ -821,94 +839,173 @@ export function MigrantDashboardPage() {
             </div>
 
             <div className="mdb-gender-stat-grid">
-              <div className="mdb-gender-stat-card mdb-gender-stat-male">
-                <div className="mdb-gender-stat-icon">👨</div>
+              <button
+                type="button"
+                className={`mdb-gender-stat-card mdb-gender-stat-male is-clickable${genderFilter === "MALE" ? " is-active" : ""}`}
+                onClick={() => {
+                  const next = genderFilter === "MALE" ? "all" : "MALE";
+                  setGenderFilter(next);
+                  if (next !== "all") setActiveTab("all");
+                  scrollToWatchlist();
+                }}
+                aria-pressed={genderFilter === "MALE"}
+                title="คลิกเพื่อกรองรายการเฉพาะพนักงานชาย"
+              >
+                <div className="mdb-gender-stat-icon">
+                  <User size={20} aria-hidden="true" />
+                </div>
                 <div className="mdb-gender-stat-info">
                   <span className="mdb-gender-stat-label">พนักงานชาย</span>
                   <span className="mdb-gender-stat-val">{genderStats.male} คน</span>
                   <span className="mdb-gender-stat-pct">{genderStats.malePct}% ของทั้งหมด</span>
                 </div>
-              </div>
+              </button>
 
-              <div className="mdb-gender-stat-card mdb-gender-stat-female">
-                <div className="mdb-gender-stat-icon">👩</div>
+              <button
+                type="button"
+                className={`mdb-gender-stat-card mdb-gender-stat-female is-clickable${genderFilter === "FEMALE" ? " is-active" : ""}`}
+                onClick={() => {
+                  const next = genderFilter === "FEMALE" ? "all" : "FEMALE";
+                  setGenderFilter(next);
+                  if (next !== "all") setActiveTab("all");
+                  scrollToWatchlist();
+                }}
+                aria-pressed={genderFilter === "FEMALE"}
+                title="คลิกเพื่อกรองรายการเฉพาะพนักงานหญิง"
+              >
+                <div className="mdb-gender-stat-icon">
+                  <User size={20} aria-hidden="true" />
+                </div>
                 <div className="mdb-gender-stat-info">
                   <span className="mdb-gender-stat-label">พนักงานหญิง</span>
                   <span className="mdb-gender-stat-val">{genderStats.female} คน</span>
                   <span className="mdb-gender-stat-pct">{genderStats.femalePct}% ของทั้งหมด</span>
                 </div>
-              </div>
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Panel 2: Document Type Breakdown with SVG Donut Ring */}
+        {/* Panel 2: Document Type Breakdown with Interactive SVG Donut Ring */}
         <div className="mdb-panel">
           <div className="mdb-panel-header">
             <div className="mdb-panel-title">
               <div className="mdb-panel-title-icon">
-                <FileText size={18} />
+                <FileText size={18} aria-hidden="true" />
               </div>
               <div>
                 <h2>ประเภทเอกสาร</h2>
                 <p>สัดส่วนเอกสารทั้งหมดที่ใช้งาน</p>
               </div>
             </div>
+            <span className="mdb-panel-drill-hint">ชี้ดูสัดส่วน • คลิกเพื่อกรอง</span>
           </div>
 
-          <div className="mdb-donut-container">
-            <div className="mdb-donut-graphic">
-              <svg viewBox="0 0 42 42">
-                <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#f1f5f9" strokeWidth="5" />
-                {(() => {
-                  let accumulated = 0;
-                  return docTypeStats.map((item) => {
-                    const strokeDasharray = `${item.pct} ${100 - item.pct}`;
-                    const strokeDashoffset = -accumulated;
-                    accumulated += item.pct;
-                    return (
-                      <circle
-                        key={item.type}
-                        cx="21"
-                        cy="21"
-                        r="15.91549430918954"
-                        fill="transparent"
-                        stroke={item.color}
-                        strokeWidth="5"
-                        strokeDasharray={strokeDasharray}
-                        strokeDashoffset={strokeDashoffset}
-                        style={{ transition: "stroke-dasharray 0.5s ease" }}
-                      />
-                    );
-                  });
-                })()}
-              </svg>
-              <div className="mdb-donut-center">
-                <span className="mdb-donut-center-val">{activeDocs.length}</span>
-                <span className="mdb-donut-center-label">ฉบับ</span>
-              </div>
-            </div>
-
-            <div className="mdb-donut-list">
-              {docTypeStats.map((item) => (
-                <div key={item.type} className="mdb-donut-item">
-                  <div className="mdb-donut-item-meta">
-                    <span className="mdb-donut-item-name">
-                      <span className="mdb-donut-dot" style={{ background: item.color }} />
-                      <span>{item.label}</span>
-                    </span>
-                    <span className="mdb-donut-item-val">{item.count} ฉบับ ({item.pct}%)</span>
-                  </div>
-                  <div className="mdb-donut-item-track">
-                    <div
-                      className="mdb-donut-item-bar"
-                      style={{ width: `${item.pct}%`, background: item.color }}
+          {(() => {
+            const activeHighlightType =
+              hoveredDocType ?? (docTypeFilter !== "all" ? docTypeFilter : null);
+            const activeSlice = activeHighlightType
+              ? docTypeStats.find((s) => s.type === activeHighlightType) ?? null
+              : null;
+            return (
+              <div className="mdb-donut-container">
+                <div className="mdb-donut-graphic">
+                  <svg viewBox="0 0 42 42" role="img" aria-label="แผนภูมิสัดส่วนประเภทเอกสาร">
+                    <circle
+                      cx="21"
+                      cy="21"
+                      r="15.91549430918954"
+                      fill="transparent"
+                      className="mdb-donut-track"
+                      strokeWidth="5"
                     />
+                    {(() => {
+                      let accumulated = 0;
+                      return docTypeStats.map((item) => {
+                        const strokeDasharray = `${item.pct} ${100 - item.pct}`;
+                        const strokeDashoffset = -accumulated;
+                        accumulated += item.pct;
+                        const isHighlighted = activeHighlightType === item.type;
+                        return (
+                          <circle
+                            key={item.type}
+                            cx="21"
+                            cy="21"
+                            r="15.91549430918954"
+                            fill="transparent"
+                            className="mdb-donut-slice"
+                            stroke={item.color}
+                            strokeWidth={isHighlighted ? 6.2 : 5}
+                            opacity={activeHighlightType && !isHighlighted ? 0.35 : 1}
+                            strokeDasharray={strokeDasharray}
+                            strokeDashoffset={strokeDashoffset}
+                            onMouseEnter={() => setHoveredDocType(item.type)}
+                            onMouseLeave={() => setHoveredDocType(null)}
+                            onClick={() => {
+                              const next = docTypeFilter === item.type ? "all" : item.type;
+                              setDocTypeFilter(next);
+                              if (next !== "all") setActiveTab("all");
+                              scrollToWatchlist();
+                            }}
+                          >
+                            <title>{`${item.label}: ${item.count} ฉบับ (${item.pct}%)`}</title>
+                          </circle>
+                        );
+                      });
+                    })()}
+                  </svg>
+                  <div className="mdb-donut-center">
+                    {activeSlice ? (
+                      <>
+                        <span className="mdb-donut-center-val">{activeSlice.count}</span>
+                        <span className="mdb-donut-center-label">{activeSlice.pct}%</span>
+                        <span className="mdb-donut-center-sub">{activeSlice.label}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="mdb-donut-center-val">{activeDocs.length}</span>
+                        <span className="mdb-donut-center-label">ฉบับ</span>
+                      </>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
+
+                <div className="mdb-donut-list">
+                  {docTypeStats.map((item) => (
+                    <button
+                      key={item.type}
+                      type="button"
+                      className={`mdb-donut-item is-clickable${hoveredDocType === item.type ? " is-hovered" : ""}${docTypeFilter === item.type ? " is-active" : ""}`}
+                      onMouseEnter={() => setHoveredDocType(item.type)}
+                      onMouseLeave={() => setHoveredDocType(null)}
+                      onClick={() => {
+                        const next = docTypeFilter === item.type ? "all" : item.type;
+                        setDocTypeFilter(next);
+                        if (next !== "all") setActiveTab("all");
+                        scrollToWatchlist();
+                      }}
+                      aria-pressed={docTypeFilter === item.type}
+                      title={`คลิกเพื่อกรองเฉพาะ ${item.label}`}
+                    >
+                      <div className="mdb-donut-item-meta">
+                        <span className="mdb-donut-item-name">
+                          <span className="mdb-donut-dot" style={{ background: item.color }} />
+                          <span>{item.label}</span>
+                        </span>
+                        <span className="mdb-donut-item-val">{item.count} ฉบับ ({item.pct}%)</span>
+                      </div>
+                      <div className="mdb-donut-item-track">
+                        <div
+                          className="mdb-donut-item-bar"
+                          style={{ width: `${item.pct}%`, background: item.color }}
+                        />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Panel 3: Department Rankings */}
@@ -916,13 +1013,14 @@ export function MigrantDashboardPage() {
           <div className="mdb-panel-header">
             <div className="mdb-panel-title">
               <div className="mdb-panel-title-icon">
-                <Building2 size={18} />
+                <Building2 size={18} aria-hidden="true" />
               </div>
               <div>
                 <h2>พนักงานตามแผนก</h2>
                 <p>จำนวนแรงงานต่างด้าวแยกตามแผนก (ทั้งหมด {deptStats.length} แผนก)</p>
               </div>
             </div>
+            <span className="mdb-panel-drill-hint">คลิกแผนกเพื่อกรอง</span>
           </div>
 
           <div className="mdb-dept-list">
@@ -932,7 +1030,19 @@ export function MigrantDashboardPage() {
               deptStats.map((item, idx) => {
                 const fillPct = Math.round((item.count / item.max) * 100);
                 return (
-                  <div key={item.name} className="mdb-dept-row">
+                  <button
+                    key={item.name}
+                    type="button"
+                    className={`mdb-dept-row is-clickable${deptFilter === item.name ? " is-active" : ""}`}
+                    onClick={() => {
+                      const next = deptFilter === item.name ? "all" : item.name;
+                      setDeptFilter(next);
+                      if (next !== "all") setActiveTab("all");
+                      scrollToWatchlist();
+                    }}
+                    aria-pressed={deptFilter === item.name}
+                    title={`คลิกเพื่อกรองเฉพาะแผนก ${item.name}`}
+                  >
                     <span className={`mdb-dept-rank ${idx < 3 ? "mdb-dept-rank-top" : ""}`}>
                       #{idx + 1}
                     </span>
@@ -941,7 +1051,7 @@ export function MigrantDashboardPage() {
                       <div className="mdb-dept-bar-fill" style={{ width: `${fillPct}%` }} />
                     </div>
                     <span className="mdb-dept-count">{item.count} คน</span>
-                  </div>
+                  </button>
                 );
               })
             )}
@@ -953,13 +1063,14 @@ export function MigrantDashboardPage() {
           <div className="mdb-panel-header">
             <div className="mdb-panel-title">
               <div className="mdb-panel-title-icon">
-                <Globe2 size={18} />
+                <Globe2 size={18} aria-hidden="true" />
               </div>
               <div>
                 <h2>สัญชาติแรงงาน</h2>
                 <p>สัดส่วนตามสัญชาติต่างด้าว</p>
               </div>
             </div>
+            <span className="mdb-panel-drill-hint">คลิกเพื่อกรอง</span>
           </div>
 
           <div className="mdb-nat-grid">
@@ -967,7 +1078,19 @@ export function MigrantDashboardPage() {
               <div className="mdb-empty-state">ไม่มีข้อมูลสัญชาติ</div>
             ) : (
               natStats.map((item) => (
-                <div key={item.name} className="mdb-nat-card">
+                <button
+                  key={item.name}
+                  type="button"
+                  className={`mdb-nat-card is-clickable${searchQuery.trim() === item.name ? " is-active" : ""}`}
+                  onClick={() => {
+                    const next = searchQuery.trim() === item.name ? "" : item.name;
+                    setSearchQuery(next);
+                    if (next !== "") setActiveTab("all");
+                    scrollToWatchlist();
+                  }}
+                  aria-pressed={searchQuery.trim() === item.name}
+                  title={`คลิกเพื่อกรองสัญชาติ ${item.name}`}
+                >
                   <div className="mdb-nat-name">
                     <span className="mdb-nat-pill" style={{ background: item.color }} />
                     <span>{item.name}</span>
@@ -976,7 +1099,7 @@ export function MigrantDashboardPage() {
                     <span className="mdb-nat-count">{item.count}</span>
                     <span className="mdb-nat-pct">({item.pct}%)</span>
                   </div>
-                </div>
+                </button>
               ))
             )}
           </div>
@@ -1012,11 +1135,7 @@ export function MigrantDashboardPage() {
             >
               <span>หมดอายุแล้ว</span>
               <span
-                className="mdb-tab-badge"
-                style={{
-                  background: activeTab === "expired" ? undefined : "#fee2e2",
-                  color: activeTab === "expired" ? undefined : "#dc2626",
-                }}
+                className={`mdb-tab-badge${activeTab !== "expired" && expired.length > 0 ? " mwp-tab-badge-alert" : ""}`}
               >
                 {expired.length}
               </span>
@@ -1078,21 +1197,40 @@ export function MigrantDashboardPage() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <Users size={15} color="#64748b" />
+            <Users size={15} color="#64748b" aria-hidden="true" />
             <select
               className="mdb-select"
               value={genderFilter}
-              onChange={(e) => setGenderFilter(e.target.value as any)}
+              onChange={(e) => setGenderFilter(e.target.value as "all" | "MALE" | "FEMALE")}
+              aria-label="กรองตามเพศ"
             >
               <option value="all">ทุกเพศ (ชาย/หญิง)</option>
-              <option value="MALE">👨 เฉพาะชาย ({genderStats.male})</option>
-              <option value="FEMALE">👩 เฉพาะหญิง ({genderStats.female})</option>
+              <option value="MALE">เฉพาะชาย ({genderStats.male})</option>
+              <option value="FEMALE">เฉพาะหญิง ({genderStats.female})</option>
+            </select>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <Filter size={15} color="#64748b" aria-hidden="true" />
+            <select
+              className="mdb-select"
+              value={docTypeFilter}
+              onChange={(e) => setDocTypeFilter(e.target.value as "all" | MigrantDocumentType)}
+              aria-label="กรองตามประเภทเอกสาร"
+            >
+              <option value="all">ทุกประเภทเอกสาร</option>
+              {(Object.keys(labels) as MigrantDocumentType[]).map((t) => (
+                <option key={t} value={t}>
+                  {labels[t]}
+                </option>
+              ))}
             </select>
           </div>
 
           {(searchQuery !== "" ||
             deptFilter !== "all" ||
             genderFilter !== "all" ||
+            docTypeFilter !== "all" ||
             activeTab !== "urgent") && (
             <button
               type="button"
@@ -1101,6 +1239,7 @@ export function MigrantDashboardPage() {
                 setSearchQuery("");
                 setDeptFilter("all");
                 setGenderFilter("all");
+                setDocTypeFilter("all");
                 setActiveTab("urgent");
               }}
             >
@@ -1190,9 +1329,15 @@ export function MigrantDashboardPage() {
                       <td>
                         <div style={{ display: "inline-flex", flexDirection: "column", gap: "2px", alignItems: "flex-start" }}>
                           {gender === "MALE" ? (
-                            <span className="mwp-gender-badge mwp-gender-male">👨 ชาย</span>
+                            <span className="mwp-gender-badge mwp-gender-male">
+                              <User size={12} aria-hidden="true" />
+                              ชาย
+                            </span>
                           ) : gender === "FEMALE" ? (
-                            <span className="mwp-gender-badge mwp-gender-female">👩 หญิง</span>
+                            <span className="mwp-gender-badge mwp-gender-female">
+                              <User size={12} aria-hidden="true" />
+                              หญิง
+                            </span>
                           ) : (
                             <span className="mwp-gender-badge mwp-gender-unknown">-</span>
                           )}

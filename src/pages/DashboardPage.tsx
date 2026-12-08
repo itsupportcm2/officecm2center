@@ -12,6 +12,7 @@ import {
   FileText,
   PackageCheck,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useStock } from "../store/StockContext";
@@ -28,6 +29,11 @@ export function DashboardPage() {
   const out = activeItems.filter((item) => item.quantity === 0);
   const urgent = [...out, ...low];
   const normal = Math.max(0, activeItems.length - urgent.length);
+  const healthyPct = activeItems.length
+    ? Math.round((normal / activeItems.length) * 100)
+    : 100;
+  const healthRateTone =
+    healthyPct >= 85 ? "" : healthyPct >= 60 ? " is-caution" : " is-critical";
   const time = (date: string) =>
     new Intl.DateTimeFormat("th-TH", {
       hour: "2-digit",
@@ -42,10 +48,13 @@ export function DashboardPage() {
       <section className="mwp-hero ops-dashboard-hero">
         <div className="mwp-hero-content">
           <div className="mwp-hero-badge">
-            <ShieldCheck size={14} />
+            <ShieldCheck size={14} aria-hidden="true" />
             <span>ระบบจัดการวัสดุสำนักงานและคลังพัสดุ • CM Frozen Foods</span>
           </div>
-          <h1>สวัสดีคุณ {user?.name ?? "ผู้ใช้งาน"} 👋</h1>
+          <h1>
+            สวัสดีคุณ {user?.name ?? "ผู้ใช้งาน"}
+            <Sparkles size={22} className="hero-title-icon" aria-hidden="true" />
+          </h1>
           <p className="mwp-hero-desc">
             ภาพรวมสต็อกวัสดุสำนักงาน คำขอเบิก-จ่าย และรายการเฝ้าระวังประจำวันที่{" "}
             {formatThaiDate(new Date(), {
@@ -106,8 +115,8 @@ export function DashboardPage() {
             <span className="mwp-stat-val tabular-nums">{normal.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint" style={{ color: "#0d9488", fontWeight: 600 }}>
-            <CheckCircle2 size={12} />
+          <div className="mwp-stat-hint tone-teal">
+            <CheckCircle2 size={12} aria-hidden="true" />
             <span>สต็อกเพียงพอต่อการใช้งาน</span>
           </div>
         </Link>
@@ -116,15 +125,15 @@ export function DashboardPage() {
           <div className="mwp-stat-top">
             <span className="mwp-stat-title">สินค้าใกล้หมดสต็อก</span>
             <div className="mwp-stat-icon">
-              <AlertTriangle size={18} />
+              <AlertTriangle size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="mwp-stat-val-row">
             <span className="mwp-stat-val tabular-nums">{low.length.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint" style={{ color: "#ea580c", fontWeight: 600 }}>
-            <AlertTriangle size={12} />
+          <div className="mwp-stat-hint tone-warning">
+            <AlertTriangle size={12} aria-hidden="true" />
             <span>ต่ำกว่าหรือเท่ากับขั้นต่ำ</span>
           </div>
         </Link>
@@ -133,15 +142,15 @@ export function DashboardPage() {
           <div className="mwp-stat-top">
             <span className="mwp-stat-title">สินค้าหมดสต็อก (ต้องสั่งซื้อ)</span>
             <div className="mwp-stat-icon">
-              <AlertOctagon size={18} />
+              <AlertOctagon size={18} aria-hidden="true" />
             </div>
           </div>
           <div className="mwp-stat-val-row">
             <span className="mwp-stat-val tabular-nums">{out.length.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint" style={{ color: "#dc2626", fontWeight: 600 }}>
-            <AlertOctagon size={12} />
+          <div className="mwp-stat-hint tone-danger">
+            <AlertOctagon size={12} aria-hidden="true" />
             <span>ควรดำเนินการจัดซื้อทันที</span>
           </div>
         </Link>
@@ -179,17 +188,24 @@ export function DashboardPage() {
         <article className="stock-health">
           <header>
             <div>
-              <Boxes />
+              <Boxes aria-hidden="true" />
               <h2>สถานะสต็อกโดยรวม</h2>
             </div>
-            <small>
-              ข้อมูลล่าสุด{" "}
-              {formatThaiDate(new Date(), {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-            </small>
+            <div className="stock-health-head-meta">
+              {activeItems.length > 0 && (
+                <span className={`health-rate-pill${healthRateTone}`}>
+                  พร้อมใช้งาน {healthyPct}%
+                </span>
+              )}
+              <small>
+                ข้อมูลล่าสุด{" "}
+                {formatThaiDate(new Date(), {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </small>
+            </div>
           </header>
           {activeItems.length ? (
             <>

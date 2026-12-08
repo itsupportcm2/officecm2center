@@ -1,0 +1,671 @@
+/* ========================================================================== */
+/* UI/UX PRO MAX — DESIGN TOKENS, FLUID MOTION, EXECUTIVE DASHBOARDS & A11Y   */
+/* Scoped strictly to @media screen to keep A4 Print Layout 100% untouched.   */
+/* ========================================================================== */
+
+@media screen {
+  :root {
+    --motion-press: 90ms;
+    --motion-fast: 150ms;
+    --motion-normal: 200ms;
+    --motion-exit: 130ms;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --elev-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -6px rgba(15, 23, 42, 0.07);
+    --elev-2: 0 4px 10px rgba(15, 23, 42, 0.06), 0 16px 34px -8px rgba(15, 23, 42, 0.12);
+    --elev-3: 0 14px 36px -8px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.08);
+
+    --focus-ring-color: rgba(5, 150, 105, 0.42);
+    --focus-ring-border: #059669;
+
+    /* WCAG AA calibrated Light Mode semantic tones (>= 4.5:1 on white) */
+    --tone-teal: #0f766e;
+    --tone-info: #1d4ed8;
+    --tone-warning: #c2410c;
+    --tone-amber: #b45309;
+    --tone-danger: #b91c1c;
+    --tone-purple: #6d28d9;
+    --tone-pink: #be185d;
+    --tone-muted: #475569;
+  }
+
+  [data-palette="aurora"] {
+    --focus-ring-color: rgba(37, 99, 235, 0.42);
+    --focus-ring-border: #2563eb;
+  }
+
+  [data-theme="dark"] {
+    --elev-1: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 26px -8px rgba(0, 0, 0, 0.55);
+    --elev-2: 0 8px 20px rgba(0, 0, 0, 0.45), 0 20px 42px -10px rgba(0, 0, 0, 0.65);
+    --elev-3: 0 20px 50px -10px rgba(0, 0, 0, 0.72);
+
+    --focus-ring-color: rgba(52, 211, 153, 0.48);
+    --focus-ring-border: #34d399;
+
+    /* WCAG AA calibrated Dark Mode semantic tones (>= 4.5:1 on dark card) */
+    --tone-teal: #5eead4;
+    --tone-info: #93c5fd;
+    --tone-warning: #fdba74;
+    --tone-amber: #fcd34d;
+    --tone-danger: #fca5a5;
+    --tone-purple: #c4b5fd;
+    --tone-pink: #f9a8d4;
+    --tone-muted: #94a3b8;
+  }
+
+  [data-theme="dark"][data-palette="aurora"] {
+    --focus-ring-color: rgba(96, 165, 250, 0.48);
+    --focus-ring-border: #60a5fa;
+  }
+
+  /* ======================================================================== */
+  /* 1. GLOBAL ACCESSIBILITY, ERGONOMICS & TYPOGRAPHY DISCIPLINE              */
+  /* ======================================================================== */
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [tabindex]:not([tabindex="-1"]) {
+    scroll-margin-top: 96px;
+  }
+
+  :where(button, a, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--focus-ring-border);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--focus-ring-color);
+  }
+
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 1500;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: var(--elev-3);
+    transition: top var(--motion-fast) var(--ease-out-expo);
+  }
+
+  .skip-link:focus {
+    top: 14px;
+  }
+
+  [data-theme="dark"] .skip-link {
+    background: #10b981;
+    color: #022c22;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  .tabular-nums,
+  .mdb-kpi-val,
+  .mwp-stat-val,
+  .health-numbers strong,
+  .mdb-dept-count,
+  .mdb-nat-count,
+  .mdb-donut-center-val,
+  .mdb-gender-stat-val {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Semantic Status Text & Value Utilities (Light & Dark AA safe) */
+  .tone-teal {
+    color: var(--tone-teal) !important;
+    font-weight: 600;
+  }
+
+  .tone-info {
+    color: var(--tone-info) !important;
+    font-weight: 600;
+  }
+
+  .tone-warning {
+    color: var(--tone-warning) !important;
+    font-weight: 600;
+  }
+
+  .tone-amber {
+    color: var(--tone-amber) !important;
+    font-weight: 600;
+  }
+
+  .tone-danger {
+    color: var(--tone-danger) !important;
+    font-weight: 600;
+  }
+
+  .tone-muted {
+    color: var(--tone-muted) !important;
+  }
+
+  .val-danger {
+    color: var(--tone-danger) !important;
+  }
+
+  .val-warning {
+    color: var(--tone-warning) !important;
+  }
+
+  .val-amber {
+    color: var(--tone-amber) !important;
+  }
+
+  .mwp-tab-badge-alert {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+  }
+
+  [data-theme="dark"] .mwp-tab-badge-alert {
+    background: rgba(239, 68, 68, 0.22) !important;
+    color: #fca5a5 !important;
+  }
+
+  .mwp-sub-pill-danger {
+    color: var(--tone-danger);
+    border-color: rgba(220, 38, 38, 0.28);
+  }
+
+  /* Vector Gender Dot & Icon Badges (replaces emojis) */
+  .gender-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+
+  .gender-dot.is-male {
+    background: #2563eb;
+  }
+
+  .gender-dot.is-female {
+    background: #ec4899;
+  }
+
+  [data-theme="dark"] .gender-dot.is-male {
+    background: #60a5fa;
+  }
+
+  [data-theme="dark"] .gender-dot.is-female {
+    background: #f472b6;
+  }
+
+  .gender-sep {
+    color: var(--border-line, #cbd5e1);
+    margin: 0 5px;
+    user-select: none;
+  }
+
+  .mwp-gender-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mdb-panel-icon-pink {
+    background: #fdf2f8 !important;
+    color: #be185d !important;
+  }
+
+  [data-theme="dark"] .mdb-panel-icon-pink {
+    background: rgba(236, 72, 153, 0.18) !important;
+    color: #f9a8d4 !important;
+  }
+
+  /* ======================================================================== */
+  /* 2. FLUID MOTION CHOREOGRAPHY (GPU-ONLY, NON-BLOCKING, INTERRUPTIBLE)     */
+  /* ======================================================================== */
+
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes card-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .page-transition-shell {
+    animation: page-enter var(--motion-normal) var(--ease-out-expo) both;
+  }
+
+  /* Gentle stagger on primary dashboard KPI rows (max 5 cards, 30ms step) */
+  .ops-kpi-grid > *,
+  .mdb-kpi-grid > * {
+    animation: card-rise 220ms var(--ease-out-expo) both;
+  }
+
+  .ops-kpi-grid > :nth-child(2),
+  .mdb-kpi-grid > :nth-child(2) {
+    animation-delay: 30ms;
+  }
+
+  .ops-kpi-grid > :nth-child(3),
+  .mdb-kpi-grid > :nth-child(3) {
+    animation-delay: 60ms;
+  }
+
+  .ops-kpi-grid > :nth-child(4),
+  .mdb-kpi-grid > :nth-child(4) {
+    animation-delay: 90ms;
+  }
+
+  .mdb-kpi-grid > :nth-child(5) {
+    animation-delay: 120ms;
+  }
+
+  /* Tactile Press Feedback (<100ms, zero layout shift) */
+  .btn:active:not(:disabled),
+  .mwp-btn-hero-primary:active:not(:disabled),
+  .mwp-btn-hero-glass:active:not(:disabled),
+  .mdb-btn-primary:active:not(:disabled),
+  .mdb-btn-glass:active:not(:disabled),
+  .mdb-kpi-clickable:active,
+  .ops-kpi-link:active,
+  .mdb-retire-tile:active,
+  .essential-action:active {
+    transform: scale(0.985) !important;
+    transition-duration: var(--motion-press) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-transition-shell,
+    .ops-kpi-grid > *,
+    .mdb-kpi-grid > * {
+      animation: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ======================================================================== */
+  /* 3. EXECUTIVE DASHBOARD POLISH (STOCK DASHBOARD + MIGRANT DASHBOARD)      */
+  /* ======================================================================== */
+
+  /* Hero Banners — Crisp Hairline Inner Highlight & Ambient Depth */
+  .mwp-hero.ops-dashboard-hero,
+  .mdb-hero {
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 18px 40px -16px rgba(4, 35, 29, 0.32);
+  }
+
+  .mwp-hero.ops-dashboard-hero::after,
+  .mdb-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(640px circle at 88% -12%, rgba(255, 255, 255, 0.16), transparent 55%),
+      radial-gradient(420px circle at 12% 110%, rgba(16, 185, 129, 0.14), transparent 60%);
+  }
+
+  .mwp-hero.ops-dashboard-hero > *,
+  .mdb-hero > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-title-icon {
+    display: inline-block;
+    vertical-align: -3px;
+    margin-left: 8px;
+    opacity: 0.9;
+  }
+
+  /* Elevated Bento KPI Cards with Refined Hover Halo */
+  .ops-kpi-grid .mwp-stat-card,
+  .mdb-kpi-grid .mdb-kpi-card {
+    box-shadow: var(--elev-1);
+    transition:
+      transform var(--motion-fast) var(--ease-out-expo),
+      box-shadow var(--motion-fast) var(--ease-out-expo),
+      border-color var(--motion-fast) var(--ease-standard);
+  }
+
+  .ops-kpi-grid .mwp-stat-card:hover,
+  .mdb-kpi-grid .mdb-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elev-2);
+  }
+
+  /* Stock Dashboard: Health Readiness Pill & Polished Action Cards */
+  .stock-health-head-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .health-rate-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+
+  .health-rate-pill.is-caution {
+    background: #fff7ed;
+    color: #c2410c;
+    border-color: #fed7aa;
+  }
+
+  .health-rate-pill.is-critical {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  [data-theme="dark"] .health-rate-pill {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+
+  [data-theme="dark"] .health-rate-pill.is-caution {
+    background: rgba(249, 115, 22, 0.18);
+    color: #fdba74;
+    border-color: rgba(251, 146, 60, 0.38);
+  }
+
+  [data-theme="dark"] .health-rate-pill.is-critical {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.38);
+  }
+
+  .health-bar {
+    gap: 4px !important;
+    padding: 3px;
+    border-radius: 999px !important;
+    background: var(--bg-subtle, #f1f5f9);
+  }
+
+  .health-bar > i {
+    border-radius: 999px;
+    transition: flex 0.35s var(--ease-out-expo);
+  }
+
+  .essential-action {
+    box-shadow: var(--elev-1);
+    transition:
+      transform var(--motion-fast) var(--ease-out-expo),
+      box-shadow var(--motion-fast) var(--ease-out-expo),
+      border-color var(--motion-fast) var(--ease-standard);
+  }
+
+  .essential-action:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elev-2);
+  }
+
+  .essential-action > svg:last-child {
+    transition: transform var(--motion-fast) var(--ease-out-expo);
+  }
+
+  .essential-action:hover > svg:last-child {
+    transform: translateX(3px);
+  }
+
+  .stock-health,
+  .essential-panel,
+  .mdb-panel,
+  .mdb-watchlist-card {
+    box-shadow: var(--elev-1);
+  }
+
+  /* ======================================================================== */
+  /* 4. MIGRANT DASHBOARD INTERACTIVE DRILL-DOWN PANELS                       */
+  /* ======================================================================== */
+
+  .mdb-panel-drill-hint {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--tone-muted);
+    background: var(--bg-subtle, #f1f5f9);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  [data-theme="dark"] .mdb-panel-drill-hint {
+    background: rgba(148, 163, 184, 0.14);
+  }
+
+  /* Panel 1: Clickable Gender Stat Cards with Vector User Icons */
+  .mdb-gender-stat-card.is-clickable {
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+      transform var(--motion-fast) var(--ease-out-expo),
+      box-shadow var(--motion-fast) var(--ease-out-expo),
+      border-color var(--motion-fast) var(--ease-standard);
+  }
+
+  .mdb-gender-stat-card.is-clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elev-2);
+  }
+
+  .mdb-gender-stat-card.is-clickable.is-active {
+    box-shadow: 0 0 0 2px var(--focus-ring-border), var(--elev-2);
+  }
+
+  .mdb-gender-stat-male .mdb-gender-stat-icon {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .mdb-gender-stat-female .mdb-gender-stat-icon {
+    background: #fce7f3;
+    color: #be185d;
+  }
+
+  [data-theme="dark"] .mdb-gender-stat-male .mdb-gender-stat-icon {
+    background: rgba(59, 130, 246, 0.22);
+    color: #93c5fd;
+  }
+
+  [data-theme="dark"] .mdb-gender-stat-female .mdb-gender-stat-icon {
+    background: rgba(236, 72, 153, 0.22);
+    color: #f9a8d4;
+  }
+
+  /* Panel 2: Interactive Donut Chart & Clickable Legend Rows */
+  .mdb-donut-track {
+    stroke: #f1f5f9;
+  }
+
+  [data-theme="dark"] .mdb-donut-track {
+    stroke: rgba(148, 163, 184, 0.16);
+  }
+
+  .mdb-donut-slice {
+    cursor: pointer;
+    transition:
+      stroke-dasharray 0.45s var(--ease-out-expo),
+      stroke-width var(--motion-fast) var(--ease-out-expo),
+      opacity var(--motion-fast) var(--ease-standard);
+  }
+
+  .mdb-donut-item.is-clickable {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 5px 8px;
+    border-radius: 10px;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast) var(--ease-standard),
+      border-color var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-out-expo);
+  }
+
+  .mdb-donut-item.is-clickable:hover,
+  .mdb-donut-item.is-clickable.is-hovered {
+    background: rgba(15, 23, 42, 0.035);
+    border-color: rgba(148, 163, 184, 0.25);
+    transform: translateX(2px);
+  }
+
+  .mdb-donut-item.is-clickable.is-active {
+    background: rgba(5, 150, 105, 0.1);
+    border-color: rgba(5, 150, 105, 0.38);
+  }
+
+  [data-theme="dark"] .mdb-donut-item.is-clickable:hover,
+  [data-theme="dark"] .mdb-donut-item.is-clickable.is-hovered {
+    background: rgba(148, 163, 184, 0.1);
+    border-color: rgba(148, 163, 184, 0.22);
+  }
+
+  [data-theme="dark"] .mdb-donut-item.is-clickable.is-active {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.42);
+  }
+
+  .mdb-donut-center-sub {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--tone-muted);
+    max-width: 78px;
+    text-align: center;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+
+  /* Panel 3: Clickable Department Ranking Rows */
+  .mdb-dept-row.is-clickable {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 5px 8px;
+    border-radius: 10px;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast) var(--ease-standard),
+      border-color var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-out-expo);
+  }
+
+  .mdb-dept-row.is-clickable:hover {
+    background: rgba(5, 150, 105, 0.06);
+    border-color: rgba(5, 150, 105, 0.2);
+    transform: translateX(2px);
+  }
+
+  .mdb-dept-row.is-clickable.is-active {
+    background: rgba(5, 150, 105, 0.12);
+    border-color: rgba(5, 150, 105, 0.4);
+  }
+
+  [data-theme="dark"] .mdb-dept-row.is-clickable:hover {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(52, 211, 153, 0.28);
+  }
+
+  [data-theme="dark"] .mdb-dept-row.is-clickable.is-active {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(52, 211, 153, 0.45);
+  }
+
+  /* Panel 4: Clickable Nationality Cards */
+  .mdb-nat-card.is-clickable {
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+      transform var(--motion-fast) var(--ease-out-expo),
+      box-shadow var(--motion-fast) var(--ease-out-expo),
+      border-color var(--motion-fast) var(--ease-standard);
+  }
+
+  .mdb-nat-card.is-clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elev-1);
+    border-color: rgba(148, 163, 184, 0.45);
+  }
+
+  .mdb-nat-card.is-clickable.is-active {
+    box-shadow: 0 0 0 2px var(--focus-ring-border);
+  }
+
+  /* ======================================================================== */
+  /* 5. LOGIN PAGE PRO MAX POLISH & INLINE FIELD VALIDATION                   */
+  /* ======================================================================== */
+
+  .login-card {
+    box-shadow:
+      0 24px 60px -16px rgba(2, 6, 23, 0.35),
+      0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+
+  .input-icon.is-invalid input {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important;
+  }
+
+  .field-inline-error {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--tone-danger);
+  }
+}

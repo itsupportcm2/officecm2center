@@ -18,6 +18,7 @@ import {
   FileUp,
   Filter,
   Globe2,
+  Phone,
   Plus,
   Printer,
   RefreshCw,
@@ -26,6 +27,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Trash2,
+  User,
   UserCheck,
   UserPlus,
   Users,
@@ -237,6 +239,9 @@ export function MigrantWorkerDocumentsPage() {
   const [workerDocs, setWorkerDocs] = useState<InitialDocItem[]>([
     blankNewDoc("PASSPORT_RED"),
   ]);
+  const workerInitialSnapshotRef = useRef("");
+  const docInitialSnapshotRef = useRef("");
+  const [unsavedConfirm, setUnsavedConfirm] = useState<"worker" | "doc" | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string;
     name: string;
@@ -577,14 +582,61 @@ export function MigrantWorkerDocumentsPage() {
     [filteredAllDocs, page, pageSize],
   );
 
+  const serializeWorkerModalState = (
+    form: typeof workerForm,
+    docs: InitialDocItem[],
+    inc: boolean,
+  ) => JSON.stringify({ form, docs: inc && !form.id ? docs : [], inc });
+
+  const openNewWorkerModal = () => {
+    const nextForm = blankWorker();
+    const nextDocs = [blankNewDoc("PASSPORT_RED")];
+    setWorkerForm(nextForm);
+    setWorkerDocs(nextDocs);
+    setIncludeDocs(true);
+    workerInitialSnapshotRef.current = serializeWorkerModalState(nextForm, nextDocs, true);
+    setWorkerOpen(true);
+  };
+
+  const openEditWorkerModal = (w: ForeignWorker) => {
+    const nextForm = { ...w };
+    setWorkerForm(nextForm);
+    setIncludeDocs(false);
+    workerInitialSnapshotRef.current = serializeWorkerModalState(nextForm, [], false);
+    setWorkerOpen(true);
+  };
+
   const editDoc = (doc: MigrantWorkerDocument) => {
-    setDocForm({ ...doc });
+    const nextDoc = { ...doc };
+    setDocForm(nextDoc);
+    docInitialSnapshotRef.current = JSON.stringify(nextDoc);
     setDocOpen(true);
   };
 
   const openAddDocForWorker = (workerId: string) => {
-    setDocForm(blankDoc(workerId));
+    const nextDoc = blankDoc(workerId);
+    setDocForm(nextDoc);
+    docInitialSnapshotRef.current = JSON.stringify(nextDoc);
     setDocOpen(true);
+  };
+
+  const requestCloseWorkerModal = () => {
+    if (saving) return;
+    const current = serializeWorkerModalState(workerForm, workerDocs, includeDocs);
+    if (current !== workerInitialSnapshotRef.current) {
+      setUnsavedConfirm("worker");
+      return;
+    }
+    setWorkerOpen(false);
+  };
+
+  const requestCloseDocModal = () => {
+    if (saving) return;
+    if (JSON.stringify(docForm) !== docInitialSnapshotRef.current) {
+      setUnsavedConfirm("doc");
+      return;
+    }
+    setDocOpen(false);
   };
 
   const saveWorker = async () => {
@@ -901,27 +953,19 @@ export function MigrantWorkerDocumentsPage() {
           <button
             type="button"
             className="mwp-btn-hero-primary"
-            onClick={() => {
-              setWorkerForm(blankWorker());
-              setWorkerDocs([blankNewDoc("PASSPORT_RED")]);
-              setIncludeDocs(true);
-              setWorkerOpen(true);
-            }}
+            onClick={openNewWorkerModal}
           >
-            <UserPlus size={17} />
+            <UserPlus size={17} aria-hidden="true" />
             <span>เพิ่มพนักงานใหม่</span>
           </button>
 
           <button
             type="button"
             className="mwp-btn-hero-glass"
-            onClick={() => {
-              setDocForm(blankDoc(workers.find((w) => w.isActive)?.id ?? ""));
-              setDocOpen(true);
-            }}
+            onClick={() => openAddDocForWorker(workers.find((w) => w.isActive)?.id ?? "")}
             disabled={!workers.length}
           >
-            <FilePlus2 size={16} />
+            <FilePlus2 size={16} aria-hidden="true" />
             <span>เพิ่มเอกสาร</span>
           </button>
 
@@ -975,8 +1019,9 @@ export function MigrantWorkerDocumentsPage() {
             onClick={() => void load(true)}
             disabled={loading}
             title="รีเฟรชข้อมูล"
+            aria-label="รีเฟรชข้อมูล"
           >
-            <RefreshCw size={16} className={loading ? "spin" : ""} />
+            <RefreshCw size={16} className={loading ? "spin" : ""} aria-hidden="true" />
           </button>
         </div>
       </section>
@@ -1004,9 +1049,15 @@ export function MigrantWorkerDocumentsPage() {
             <span className="mwp-stat-unit">คน</span>
           </div>
           <div className="mwp-stat-hint mwp-stat-hint-active">
-            <span>👨 ชาย {genderStats.male}</span>
-            <span style={{ color: "#cbd5e1" }}>•</span>
-            <span>👩 หญิง {genderStats.female}</span>
+            <span>
+              <span className="gender-dot is-male" aria-hidden="true" />
+              ชาย {genderStats.male}
+            </span>
+            <span className="gender-sep" aria-hidden="true">·</span>
+            <span>
+              <span className="gender-dot is-female" aria-hidden="true" />
+              หญิง {genderStats.female}
+            </span>
           </div>
         </div>
 
@@ -1053,8 +1104,8 @@ export function MigrantWorkerDocumentsPage() {
             <span className="mwp-stat-val">{expiredCount.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint" style={{ color: "#dc2626", fontWeight: 600 }}>
-            <AlertTriangle size={12} />
+          <div className="mwp-stat-hint tone-danger">
+            <AlertTriangle size={12} aria-hidden="true" />
             <span>ต้องดำเนินการต่ออายุด่วน</span>
           </div>
         </div>
@@ -1077,8 +1128,8 @@ export function MigrantWorkerDocumentsPage() {
             <span className="mwp-stat-val">{dueCount.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint" style={{ color: "#ea580c", fontWeight: 600 }}>
-            <Clock size={12} />
+          <div className="mwp-stat-hint tone-warning">
+            <Clock size={12} aria-hidden="true" />
             <span>ตามระยะแจ้งเตือนแต่ละฉบับ</span>
           </div>
         </div>
@@ -1107,11 +1158,7 @@ export function MigrantWorkerDocumentsPage() {
               <AlertTriangle size={16} />
               <span>ติดตามวันครบกำหนด</span>
               <span
-                className="mwp-view-tab-badge"
-                style={{
-                  background: expiredCount > 0 ? "#fee2e2" : undefined,
-                  color: expiredCount > 0 ? "#dc2626" : undefined,
-                }}
+                className={`mwp-view-tab-badge${expiredCount > 0 ? " mwp-tab-badge-alert" : ""}`}
               >
                 {expiredCount + dueCount}
               </span>
@@ -1140,8 +1187,7 @@ export function MigrantWorkerDocumentsPage() {
               </button>
               <button
                 type="button"
-                className={`mwp-sub-pill ${expirySubFilter === "expired" ? "active" : ""}`}
-                style={{ color: expirySubFilter !== "expired" && expiredCount > 0 ? "#dc2626" : undefined }}
+                className={`mwp-sub-pill ${expirySubFilter === "expired" ? "active" : expiredCount > 0 ? "mwp-sub-pill-danger" : ""}`}
                 onClick={() => setExpirySubFilter("expired")}
               >
                 หมดอายุแล้ว ({expiredCount})
@@ -1192,6 +1238,7 @@ export function MigrantWorkerDocumentsPage() {
             {searchQuery && (
               <button
                 type="button"
+                aria-label="ล้างคำค้นหา"
                 onClick={() => setSearchQuery("")}
                 style={{
                   position: "absolute",
@@ -1204,7 +1251,7 @@ export function MigrantWorkerDocumentsPage() {
                   color: "#94a3b8",
                 }}
               >
-                <X size={14} />
+                <X size={14} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -1217,8 +1264,8 @@ export function MigrantWorkerDocumentsPage() {
               onChange={(e) => setGenderFilter(e.target.value as any)}
             >
               <option value="all">ทุกเพศ (ชาย/หญิง)</option>
-              <option value="MALE">👨 เฉพาะชาย ({genderStats.male})</option>
-              <option value="FEMALE">👩 เฉพาะหญิง ({genderStats.female})</option>
+              <option value="MALE">เฉพาะชาย ({genderStats.male})</option>
+              <option value="FEMALE">เฉพาะหญิง ({genderStats.female})</option>
             </select>
           </div>
 
@@ -1368,7 +1415,12 @@ export function MigrantWorkerDocumentsPage() {
                                 <span className="mwp-worker-meta">
                                   <span>รหัส: {w.employeeCode}</span>
                                   {w.nationality && <span>• {w.nationality}</span>}
-                                  {w.phone && <span>• 📞 {w.phone}</span>}
+                                  {w.phone && (
+                                    <span>
+                                      • <Phone size={11} aria-hidden="true" style={{ verticalAlign: "-1px", marginRight: "3px" }} />
+                                      {w.phone}
+                                    </span>
+                                  )}
                                 </span>
                               </div>
                             </div>
@@ -1377,9 +1429,15 @@ export function MigrantWorkerDocumentsPage() {
                           <td>
                             <div style={{ display: "inline-flex", flexDirection: "column", gap: "2px", alignItems: "flex-start" }}>
                               {gender === "MALE" ? (
-                                <span className="mwp-gender-badge mwp-gender-male">👨 ชาย</span>
+                                <span className="mwp-gender-badge mwp-gender-male">
+                                  <User size={12} aria-hidden="true" />
+                                  ชาย
+                                </span>
                               ) : gender === "FEMALE" ? (
-                                <span className="mwp-gender-badge mwp-gender-female">👩 หญิง</span>
+                                <span className="mwp-gender-badge mwp-gender-female">
+                                  <User size={12} aria-hidden="true" />
+                                  หญิง
+                                </span>
                               ) : (
                                 <span className="mwp-gender-badge mwp-gender-unknown">-</span>
                               )}
@@ -1449,7 +1507,8 @@ export function MigrantWorkerDocumentsPage() {
                                   title="มีเอกสารหมดอายุแล้ว"
                                   style={{ alignSelf: "center" }}
                                 >
-                                  🚨 หมดอายุ
+                                  <AlertOctagon size={12} aria-hidden="true" />
+                                  หมดอายุ
                                 </span>
                               )}
                               {hasDueDoc && (
@@ -1458,7 +1517,8 @@ export function MigrantWorkerDocumentsPage() {
                                   style={{ alignSelf: "center" }}
                                   title="มีเอกสารใกล้ครบกำหนดตามระยะแจ้งเตือน"
                                 >
-                                  ⚠️ ใกล้ครบ
+                                  <AlertTriangle size={12} aria-hidden="true" />
+                                  ใกล้ครบ
                                 </span>
                               )}
                             </div>
@@ -1500,11 +1560,7 @@ export function MigrantWorkerDocumentsPage() {
                               <button
                                 type="button"
                                 className="mwp-btn-action"
-                                onClick={() => {
-                                  setWorkerForm({ ...w });
-                                  setIncludeDocs(false);
-                                  setWorkerOpen(true);
-                                }}
+                                onClick={() => openEditWorkerModal(w)}
                                 title="แก้ไขข้อมูลส่วนตัว"
                               >
                                 <Edit3 size={14} />
@@ -1542,7 +1598,7 @@ export function MigrantWorkerDocumentsPage() {
                                       เอกสารประจำตัวของ: <b>{w.fullName}</b>
                                       {w.phone && (
                                         <span style={{ marginLeft: "6px", color: "var(--text-muted, #64748b)", fontWeight: 500 }}>
-                                          (📞 {w.phone})
+                                          (<Phone size={12} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: "3px" }} />{w.phone})
                                         </span>
                                       )}{" "}
                                       ({workerDocsList.length} ฉบับ)
@@ -1771,9 +1827,15 @@ export function MigrantWorkerDocumentsPage() {
                         <td>
                           <div style={{ display: "inline-flex", flexDirection: "column", gap: "2px", alignItems: "flex-start" }}>
                             {gender === "MALE" ? (
-                              <span className="mwp-gender-badge mwp-gender-male">👨 ชาย</span>
+                              <span className="mwp-gender-badge mwp-gender-male">
+                                <User size={12} aria-hidden="true" />
+                                ชาย
+                              </span>
                             ) : gender === "FEMALE" ? (
-                              <span className="mwp-gender-badge mwp-gender-female">👩 หญิง</span>
+                              <span className="mwp-gender-badge mwp-gender-female">
+                                <User size={12} aria-hidden="true" />
+                                หญิง
+                              </span>
                             ) : (
                               <span className="mwp-gender-badge mwp-gender-unknown">-</span>
                             )}
@@ -1916,9 +1978,15 @@ export function MigrantWorkerDocumentsPage() {
 
                         <td>
                           {gender === "MALE" ? (
-                            <span className="mwp-gender-badge mwp-gender-male">👨 ชาย</span>
+                            <span className="mwp-gender-badge mwp-gender-male">
+                              <User size={12} aria-hidden="true" />
+                              ชาย
+                            </span>
                           ) : gender === "FEMALE" ? (
-                            <span className="mwp-gender-badge mwp-gender-female">👩 หญิง</span>
+                            <span className="mwp-gender-badge mwp-gender-female">
+                              <User size={12} aria-hidden="true" />
+                              หญิง
+                            </span>
                           ) : (
                             <span className="mwp-gender-badge mwp-gender-unknown">-</span>
                           )}
@@ -2050,7 +2118,7 @@ export function MigrantWorkerDocumentsPage() {
           labels={labels}
           titles={TITLES}
           saving={saving}
-          onClose={() => setWorkerOpen(false)}
+          onClose={requestCloseWorkerModal}
           onSave={() => void saveWorker()}
           onRequestDelete={(target) => setDeleteTarget(target)}
         />
@@ -2068,7 +2136,7 @@ export function MigrantWorkerDocumentsPage() {
           documents={documents}
           labels={labels}
           saving={saving}
-          onClose={() => setDocOpen(false)}
+          onClose={requestCloseDocModal}
           onSave={() => void saveDoc()}
           onRequestDelete={(target) => setDeleteDocTarget(target)}
           onOpenHistory={(doc) => setHistoryDoc(doc)}
@@ -2155,6 +2223,22 @@ export function MigrantWorkerDocumentsPage() {
           />
         );
       })()}
+
+      {unsavedConfirm && (
+        <Confirm
+          title="มีข้อมูลที่ยังไม่ได้บันทึก"
+          detail="คุณมีการแก้ไขข้อมูลค้างอยู่ หากปิดหน้าต่างนี้ข้อมูลที่แก้ไขจะไม่ถูกบันทึก ต้องการปิดโดยไม่บันทึกใช่หรือไม่?"
+          confirmLabel="ปิดโดยไม่บันทึก"
+          cancelLabel="กลับไปแก้ไข"
+          danger
+          onCancel={() => setUnsavedConfirm(null)}
+          onConfirm={() => {
+            if (unsavedConfirm === "worker") setWorkerOpen(false);
+            else setDocOpen(false);
+            setUnsavedConfirm(null);
+          }}
+        />
+      )}
 
       {toast && <Toast message={toast} />}
     </div>

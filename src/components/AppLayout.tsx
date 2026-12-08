@@ -513,6 +513,9 @@ export function AppLayout() {
   const dashboard = loc.pathname === "/";
   return (
     <div className={`app-shell ops-shell ${dashboard ? "dashboard-page" : ""}`}>
+      <a href="#main-content" className="skip-link">
+        ข้ามไปยังเนื้อหาหลัก
+      </a>
       {open && (
         <button
           className="mobile-overlay"
@@ -1049,14 +1052,14 @@ export function AppLayout() {
             </div>
           </div>
         </header>
-        <main>
+        <main id="main-content" tabIndex={-1}>
           {(!isOnline || justReconnected) && (
             <div
               className={`network-banner ${isOnline ? "is-online" : "is-offline"}`}
               role="status"
               aria-live="polite"
             >
-              {isOnline ? <Wifi size={16} /> : <WifiOff size={16} />}
+              {isOnline ? <Wifi size={16} aria-hidden="true" /> : <WifiOff size={16} aria-hidden="true" />}
               <span>
                 {isOnline
                   ? "เชื่อมต่ออินเทอร์เน็ตกลับมาแล้ว"
@@ -1064,7 +1067,9 @@ export function AppLayout() {
               </span>
             </div>
           )}
-          <Outlet />
+          <div key={loc.pathname} className="page-transition-shell">
+            <Outlet />
+          </div>
         </main>
       </div>
       {isOperator && showRenewalAlert && (

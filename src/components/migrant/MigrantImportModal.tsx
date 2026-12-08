@@ -1,4 +1,4 @@
-import { Download, FileUp } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, FileUp } from "lucide-react";
 import type { ChangeEvent, RefObject } from "react";
 import type { ImportRow } from "../../utils/migrantWorkerIO";
 import { isoToThaiDisplay } from "../../utils/thaiDateInput";
@@ -148,8 +148,9 @@ export function MigrantImportModal({
         {importDone && (
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             {importSuccessCount > 0 && (
-              <p className="import-success">
-                ✅ นำเข้าข้อมูลสำเร็จ {importSuccessCount} รายการ
+              <p className="import-success" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <CheckCircle2 size={16} aria-hidden="true" />
+                <span>นำเข้าข้อมูลสำเร็จ {importSuccessCount} รายการ</span>
               </p>
             )}
             {importErrors.length > 0 && (
@@ -165,7 +166,10 @@ export function MigrantImportModal({
                   overflowY: "auto",
                 }}
               >
-                <b>⚠️ พบข้อผิดพลาด {importErrors.length} รายการ:</b>
+                <b style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                  <AlertTriangle size={14} aria-hidden="true" />
+                  <span>พบข้อผิดพลาด {importErrors.length} รายการ:</span>
+                </b>
                 <ul style={{ margin: "6px 0 0 18px", padding: 0 }}>
                   {importErrors.map((err, i) => (
                     <li key={i}>{err}</li>
