@@ -478,11 +478,9 @@
   @keyframes page-enter {
     from {
       opacity: 0;
-      transform: translateY(4px);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
     }
   }
 
@@ -497,13 +495,26 @@
     }
   }
 
+  /* Opacity-only entrance so no ancestor transform traps position:fixed modals/popovers */
   .page-transition-shell {
-    animation: page-enter var(--motion-fast) var(--ease-out-expo) both;
+    animation: page-enter var(--motion-fast) var(--ease-out-expo);
   }
 
   .ops-kpi-grid > *,
   .mdb-kpi-grid > * {
-    animation: card-rise 190ms var(--ease-out-expo) both;
+    animation: card-rise 190ms var(--ease-out-expo) backwards;
+  }
+
+  .modal-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1000 !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+
+  .toast {
+    z-index: 1300 !important;
   }
 
   .ops-kpi-grid > :nth-child(2),
