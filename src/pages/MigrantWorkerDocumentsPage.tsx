@@ -955,19 +955,27 @@ export function MigrantWorkerDocumentsPage() {
 
   return (
     <div className="mwp-container">
-      {/* Slim Executive Header */}
-      <section className="mwp-hero">
-        <div className="mwp-hero-content">
-          <h1>เอกสารแรงงานต่างด้าว</h1>
-          <p className="mwp-hero-desc">
+      {/* Airy Swiss Executive Header */}
+      <section className="exec-page-header">
+        <div className="exec-page-title-block">
+          <div className="exec-page-title-row">
+            <h1>เอกสารแรงงานต่างด้าว</h1>
+            {!loading && (
+              <span className="exec-status-badge">
+                <i aria-hidden="true" />
+                {totalActiveWorkers.toLocaleString("th-TH")} คน · {totalActiveDocs.toLocaleString("th-TH")} ฉบับ
+              </span>
+            )}
+          </div>
+          <p className="exec-page-subtitle">
             จัดการประวัติพนักงาน พาสปอร์ต วีซ่า และใบอนุญาตทำงาน พร้อมติดตามวันครบกำหนด
           </p>
         </div>
 
-        <div className="mwp-hero-actions">
+        <div className="exec-page-actions">
           <button
             type="button"
-            className="mwp-btn-hero-primary"
+            className="exec-btn-primary"
             onClick={openNewWorkerModal}
           >
             <UserPlus size={15} aria-hidden="true" />
@@ -976,7 +984,7 @@ export function MigrantWorkerDocumentsPage() {
 
           <button
             type="button"
-            className="mwp-btn-hero-glass"
+            className="exec-btn-secondary"
             onClick={() => openAddDocForWorker(workers.find((w) => w.isActive)?.id ?? "")}
             disabled={!workers.length}
           >
@@ -987,7 +995,7 @@ export function MigrantWorkerDocumentsPage() {
           <div className="mwp-tools-menu-wrap" ref={toolsMenuRef}>
             <button
               type="button"
-              className="mwp-btn-hero-glass"
+              className="exec-btn-secondary"
               aria-expanded={toolsMenuOpen}
               aria-haspopup="menu"
               onClick={() => setToolsMenuOpen((v) => !v)}
@@ -1053,7 +1061,7 @@ export function MigrantWorkerDocumentsPage() {
 
           <button
             type="button"
-            className="mwp-btn-hero-glass"
+            className="exec-btn-secondary exec-btn-icon"
             onClick={() => void load(true)}
             disabled={loading}
             title="รีเฟรชข้อมูล"

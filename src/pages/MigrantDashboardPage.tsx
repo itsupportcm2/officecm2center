@@ -400,21 +400,45 @@ export function MigrantDashboardPage() {
     (docTypeFilter !== "all" ? 1 : 0) +
     (searchQuery.trim() !== "" ? 1 : 0);
 
+  const statusBadge =
+    expired.length > 0
+      ? {
+          cls: "exec-status-badge is-danger",
+          text: `หมดอายุแล้ว ${expired.length} รายการ`,
+        }
+      : dueSoon.length > 0
+        ? {
+            cls: "exec-status-badge is-warning",
+            text: `ใกล้ครบกำหนด ${dueSoon.length} รายการ`,
+          }
+        : {
+            cls: "exec-status-badge",
+            text: "เอกสารอยู่ในเกณฑ์ปกติ",
+          };
+
   return (
     <div className="mdb-container">
-      {/* Slim Executive Header */}
-      <section className="mdb-hero">
-        <div className="mdb-hero-content">
-          <h1>ภาพรวมสถานะเอกสารแรงงานต่างด้าว</h1>
-          <p className="mdb-hero-desc">
-            ติดตามวันหมดอายุพาสปอร์ต วีซ่า ใบอนุญาตทำงาน และกำหนดเกษียณอายุ 60 ปีแบบเรียลไทม์
+      {/* Airy Swiss Executive Header */}
+      <section className="exec-page-header">
+        <div className="exec-page-title-block">
+          <div className="exec-page-title-row">
+            <h1>ภาพรวมแรงงานต่างด้าวและเอกสาร</h1>
+            {!loading && (
+              <span className={statusBadge.cls}>
+                <i aria-hidden="true" />
+                {statusBadge.text}
+              </span>
+            )}
+          </div>
+          <p className="exec-page-subtitle">
+            ติดตามวันหมดอายุพาสปอร์ต วีซ่า ใบอนุญาตทำงาน และกำหนดเกษียณอายุ 60 ปี
           </p>
         </div>
 
-        <div className="mdb-hero-actions">
+        <div className="exec-page-actions">
           <button
             type="button"
-            className="mdb-btn-glass"
+            className="exec-btn-secondary"
             onClick={() => void load(true)}
             disabled={loading}
             title="รีเฟรชข้อมูล"
@@ -424,7 +448,7 @@ export function MigrantDashboardPage() {
           </button>
           <button
             type="button"
-            className="mdb-btn-primary"
+            className="exec-btn-primary"
             onClick={() => navigate("/migrant-workers")}
           >
             <span>จัดการเอกสาร</span>
@@ -506,7 +530,7 @@ export function MigrantDashboardPage() {
         </div>
 
         <div
-          className={`mdb-kpi-card mdb-kpi-danger mdb-kpi-clickable ${activeTab === "expired" ? "is-active" : ""}`}
+          className={`mdb-kpi-card mdb-kpi-danger mdb-kpi-clickable ${activeTab === "expired" ? "is-active" : ""}${expired.length > 0 ? " is-alert-active" : ""}`}
           role="button"
           tabIndex={0}
           onClick={() => {
@@ -744,6 +768,7 @@ export function MigrantDashboardPage() {
               >
                 <div className="mdb-retire-tile-info">
                   <div className="mdb-retire-tile-head">
+                    <span className="mdb-retire-tile-dot" aria-hidden="true" />
                     <span>
                       {prefix} {bucket.yearBE}
                     </span>
