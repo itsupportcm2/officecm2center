@@ -25,7 +25,6 @@ import {
   Rows3,
   Search,
   ShieldAlert,
-  ShieldCheck,
   Trash2,
   User,
   UserCheck,
@@ -242,6 +241,26 @@ export function MigrantWorkerDocumentsPage() {
   const workerInitialSnapshotRef = useRef("");
   const docInitialSnapshotRef = useRef("");
   const [unsavedConfirm, setUnsavedConfirm] = useState<"worker" | "doc" | null>(null);
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const toolsMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!toolsMenuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(event.target as Node)) {
+        setToolsMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setToolsMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [toolsMenuOpen]);
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string;
     name: string;
@@ -936,16 +955,12 @@ export function MigrantWorkerDocumentsPage() {
 
   return (
     <div className="mwp-container">
-      {/* Hero Header */}
+      {/* Slim Executive Header */}
       <section className="mwp-hero">
         <div className="mwp-hero-content">
-          <div className="mwp-hero-badge">
-            <ShieldCheck size={14} />
-            <span>ระบบบริหารจัดการข้อมูลแรงงานและเอกสารสำคัญ</span>
-          </div>
           <h1>เอกสารแรงงานต่างด้าว</h1>
           <p className="mwp-hero-desc">
-            บันทึกประวัติพนักงาน ตรวจสอบวันหมดอายุพาสปอร์ต วีซ่า และใบอนุญาตทำงาน พร้อมระบบแจ้งเตือนเชิงรุก
+            จัดการประวัติพนักงาน พาสปอร์ต วีซ่า และใบอนุญาตทำงาน พร้อมติดตามวันครบกำหนด
           </p>
         </div>
 
@@ -955,8 +970,8 @@ export function MigrantWorkerDocumentsPage() {
             className="mwp-btn-hero-primary"
             onClick={openNewWorkerModal}
           >
-            <UserPlus size={17} aria-hidden="true" />
-            <span>เพิ่มพนักงานใหม่</span>
+            <UserPlus size={15} aria-hidden="true" />
+            <span>เพิ่มพนักงาน</span>
           </button>
 
           <button
@@ -965,54 +980,77 @@ export function MigrantWorkerDocumentsPage() {
             onClick={() => openAddDocForWorker(workers.find((w) => w.isActive)?.id ?? "")}
             disabled={!workers.length}
           >
-            <FilePlus2 size={16} aria-hidden="true" />
+            <FilePlus2 size={15} aria-hidden="true" />
             <span>เพิ่มเอกสาร</span>
           </button>
 
-          <button
-            type="button"
-            className="mwp-btn-hero-glass"
-            onClick={() => {
-              setImportRows([]);
-              setImportDone(false);
-              setImportOpen(true);
-            }}
-          >
-            <FileUp size={16} />
-            <span>นำเข้าไฟล์</span>
-          </button>
+          <div className="mwp-tools-menu-wrap" ref={toolsMenuRef}>
+            <button
+              type="button"
+              className="mwp-btn-hero-glass"
+              aria-expanded={toolsMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setToolsMenuOpen((v) => !v)}
+            >
+              <Download size={15} aria-hidden="true" />
+              <span>นำเข้า / ส่งออก</span>
+              <ChevronDown size={14} aria-hidden="true" />
+            </button>
 
-          <button
-            type="button"
-            className="mwp-btn-hero-glass"
-            onClick={() => void exportToExcel(workers, documents)}
-            disabled={!workers.length}
-            title="ดาวน์โหลด Excel"
-          >
-            <FileDown size={16} />
-            <span>Excel</span>
-          </button>
+            {toolsMenuOpen && (
+              <div className="mwp-tools-popover" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setToolsMenuOpen(false);
+                    setImportRows([]);
+                    setImportDone(false);
+                    setImportOpen(true);
+                  }}
+                >
+                  <FileUp size={15} aria-hidden="true" />
+                  <span>นำเข้าไฟล์ Excel / CSV</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={!workers.length}
+                  onClick={() => {
+                    setToolsMenuOpen(false);
+                    void exportToExcel(workers, documents);
+                  }}
+                >
+                  <FileDown size={15} aria-hidden="true" />
+                  <span>ส่งออก Excel (.xlsx)</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={!workers.length}
+                  onClick={() => {
+                    setToolsMenuOpen(false);
+                    exportToCSV(workers, documents);
+                  }}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  <span>ส่งออก CSV (.csv)</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setToolsMenuOpen(false);
+                    window.print();
+                  }}
+                >
+                  <Printer size={15} aria-hidden="true" />
+                  <span>พิมพ์รายงาน A4 / PDF</span>
+                </button>
+              </div>
+            )}
+          </div>
 
-          <button
-            type="button"
-            className="mwp-btn-hero-glass"
-            onClick={() => exportToCSV(workers, documents)}
-            disabled={!workers.length}
-            title="ดาวน์โหลด CSV"
-          >
-            <Download size={16} />
-            <span>CSV</span>
-          </button>
-
-          <button
-            type="button"
-            className="mwp-btn-hero-glass"
-            onClick={() => window.print()}
-            title="พิมพ์รายงานตามตัวกรองที่เลือก (A4 Landscape / Save PDF)"
-          >
-            <Printer size={16} />
-            <span>พิมพ์รายงาน</span>
-          </button>
           <button
             type="button"
             className="mwp-btn-hero-glass"
@@ -1021,7 +1059,7 @@ export function MigrantWorkerDocumentsPage() {
             title="รีเฟรชข้อมูล"
             aria-label="รีเฟรชข้อมูล"
           >
-            <RefreshCw size={16} className={loading ? "spin" : ""} aria-hidden="true" />
+            <RefreshCw size={15} className={loading ? "spin" : ""} aria-hidden="true" />
           </button>
         </div>
       </section>
@@ -1335,17 +1373,8 @@ export function MigrantWorkerDocumentsPage() {
               }
               title="สลับความหนาแน่นของแถวตาราง (ปกติ / กะทัดรัด)"
             >
-              <Rows3 size={14} />
-              <span>{tableDensity === "compact" ? "มุมมอง: กะทัดรัด" : "มุมมอง: ปกติ"}</span>
-            </button>
-            <button
-              type="button"
-              className="mwp-btn-print"
-              onClick={() => window.print()}
-              title="พิมพ์รายงานข้อมูลที่กรองอยู่ (A4 Landscape / บันทึก PDF)"
-            >
-              <Printer size={15} />
-              <span>พิมพ์รายงาน</span>
+              <Rows3 size={14} aria-hidden="true" />
+              <span>{tableDensity === "compact" ? "กะทัดรัด" : "ปกติ"}</span>
             </button>
           </div>
         </div>

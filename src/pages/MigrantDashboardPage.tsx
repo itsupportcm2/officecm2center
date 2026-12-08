@@ -7,7 +7,6 @@ import {
   AlertOctagon,
   AlertTriangle,
   Building2,
-  Calendar,
   CalendarClock,
   CheckCircle2,
   ExternalLink,
@@ -17,11 +16,10 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
-  ShieldCheck,
-  TrendingUp,
   User,
   UserCheck,
   Users,
+  X,
 } from "lucide-react";
 import {
   migrantWorkerService,
@@ -396,36 +394,21 @@ export function MigrantDashboardPage() {
     [filteredRows, watchPage, watchPageSize],
   );
 
-  const nowFormatted = new Intl.DateTimeFormat("th-TH", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(new Date());
+  const activeFilterCount =
+    (deptFilter !== "all" ? 1 : 0) +
+    (genderFilter !== "all" ? 1 : 0) +
+    (docTypeFilter !== "all" ? 1 : 0) +
+    (searchQuery.trim() !== "" ? 1 : 0);
 
   return (
     <div className="mdb-container">
-      {/* Hero Banner */}
+      {/* Slim Executive Header */}
       <section className="mdb-hero">
         <div className="mdb-hero-content">
-          <div className="mdb-hero-badge">
-            <span className="mdb-hero-pulse" />
-            <span>หมวดต่อภาษีพนักงานต่างด้าว • Realtime Overview</span>
-          </div>
-          <h1>Dashboard ภาพรวมและสถานะเอกสารแรงงานต่างด้าว</h1>
+          <h1>ภาพรวมสถานะเอกสารแรงงานต่างด้าว</h1>
           <p className="mdb-hero-desc">
-            ศูนย์ตรวจสอบและติดตามวันหมดอายุพาสปอร์ต, วีซ่า (Visa) และใบอนุญาตทำงาน (Work Permit) พร้อมสถิติภาพรวม
+            ติดตามวันหมดอายุพาสปอร์ต วีซ่า ใบอนุญาตทำงาน และกำหนดเกษียณอายุ 60 ปีแบบเรียลไทม์
           </p>
-          <div className="mdb-hero-meta">
-            <div className="mdb-hero-meta-item">
-              <Calendar size={15} />
-              <span>{nowFormatted}</span>
-            </div>
-            <div className="mdb-hero-meta-item">
-              <ShieldCheck size={15} />
-              <span>ระบบตรวจสอบอัตโนมัติ</span>
-            </div>
-          </div>
         </div>
 
         <div className="mdb-hero-actions">
@@ -436,7 +419,7 @@ export function MigrantDashboardPage() {
             disabled={loading}
             title="รีเฟรชข้อมูล"
           >
-            <RefreshCw size={16} className={loading ? "spin" : ""} />
+            <RefreshCw size={15} className={loading ? "spin" : ""} aria-hidden="true" />
             <span>{loading ? "กำลังโหลด..." : "รีเฟรช"}</span>
           </button>
           <button
@@ -445,7 +428,7 @@ export function MigrantDashboardPage() {
             onClick={() => navigate("/migrant-workers")}
           >
             <span>จัดการเอกสาร</span>
-            <ExternalLink size={16} />
+            <ExternalLink size={15} aria-hidden="true" />
           </button>
         </div>
       </section>
@@ -593,40 +576,30 @@ export function MigrantDashboardPage() {
               </span>
             )}
           </div>
-          <div className="mdb-passport-split">
-            <div className="mdb-passport-mini mdb-chip-red">
-              <span className="mdb-passport-mini-head">
-                <i /> พาสแดง <b>{passportDueSummary.redCards}</b>
+          <div className="mdb-compact-kv-list">
+            <div
+              className="mdb-compact-kv-row mdb-chip-red"
+              title={`พาสแดง — ใกล้หมดสุด: ${passportDueSummary.redNearest ? thaiDate(passportDueSummary.redNearest.date) : "ไม่มีข้อมูล"} | ใบอนุญาตทำงานใกล้สุด: ${passportDueSummary.redWorkPermitNearest ? thaiDate(passportDueSummary.redWorkPermitNearest.date) : "ไม่มีข้อมูล"}`}
+            >
+              <span className="mdb-compact-kv-left">
+                <i /> พาสแดง {passportDueSummary.redCards}
               </span>
-              <span className="mdb-passport-mini-label">ใกล้หมดที่สุด</span>
-              <span className="mdb-passport-mini-date">
+              <span className="mdb-compact-kv-right">
                 {passportDueSummary.redNearest
                   ? thaiDate(passportDueSummary.redNearest.date)
                   : "ไม่มีข้อมูล"}
               </span>
-              <span className="mdb-passport-mini-divider" />
-              <span className="mdb-passport-mini-label">ใบอนุญาตทำงานใกล้สุด</span>
-              <span className="mdb-passport-mini-date">
-                {passportDueSummary.redWorkPermitNearest
-                  ? thaiDate(passportDueSummary.redWorkPermitNearest.date)
-                  : "ไม่มีข้อมูล"}
-              </span>
             </div>
-            <div className="mdb-passport-mini mdb-chip-green">
-              <span className="mdb-passport-mini-head">
-                <i /> พาสเขียว <b>{passportDueSummary.greenCards}</b>
+            <div
+              className="mdb-compact-kv-row mdb-chip-green"
+              title={`พาสเขียว — ใกล้หมดสุด: ${passportDueSummary.greenNearest ? thaiDate(passportDueSummary.greenNearest.date) : "ไม่มีข้อมูล"} | ใบอนุญาตทำงานใกล้สุด: ${passportDueSummary.greenWorkPermitNearest ? thaiDate(passportDueSummary.greenWorkPermitNearest.date) : "ไม่มีข้อมูล"}`}
+            >
+              <span className="mdb-compact-kv-left">
+                <i /> พาสเขียว {passportDueSummary.greenCards}
               </span>
-              <span className="mdb-passport-mini-label">ใกล้หมดที่สุด</span>
-              <span className="mdb-passport-mini-date">
+              <span className="mdb-compact-kv-right">
                 {passportDueSummary.greenNearest
                   ? thaiDate(passportDueSummary.greenNearest.date)
-                  : "ไม่มีข้อมูล"}
-              </span>
-              <span className="mdb-passport-mini-divider" />
-              <span className="mdb-passport-mini-label">ใบอนุญาตทำงานใกล้สุด</span>
-              <span className="mdb-passport-mini-date">
-                {passportDueSummary.greenWorkPermitNearest
-                  ? thaiDate(passportDueSummary.greenWorkPermitNearest.date)
                   : "ไม่มีข้อมูล"}
               </span>
             </div>
@@ -688,17 +661,18 @@ export function MigrantDashboardPage() {
             </span>
             <span className="mdb-kpi-unit">ฉบับ</span>
           </div>
-          <div className="mdb-tenyear-split">
-            <div className="mdb-passport-mini mdb-chip-amber">
-              <span className="mdb-passport-mini-label">บัตร 10 ปีใกล้หมดสุด</span>
-              <span className="mdb-passport-mini-date">
+          <div className="mdb-compact-kv-list">
+            <div className="mdb-compact-kv-row mdb-chip-amber">
+              <span className="mdb-compact-kv-left">บัตร 10 ปีใกล้สุด</span>
+              <span className="mdb-compact-kv-right">
                 {tenYearWorkPermitSummary.cardNearest
                   ? thaiDate(tenYearWorkPermitSummary.cardNearest.date)
                   : "ไม่มีข้อมูล"}
               </span>
-              <span className="mdb-passport-mini-divider" />
-              <span className="mdb-passport-mini-label">ใบอนุญาตทำงานใกล้สุด</span>
-              <span className="mdb-passport-mini-date">
+            </div>
+            <div className="mdb-compact-kv-row mdb-chip-amber">
+              <span className="mdb-compact-kv-left">ใบอนุญาตทำงาน</span>
+              <span className="mdb-compact-kv-right">
                 {tenYearWorkPermitSummary.wpNearest
                   ? thaiDate(tenYearWorkPermitSummary.wpNearest.date)
                   : "ไม่มีข้อมูล"}
@@ -812,7 +786,7 @@ export function MigrantDashboardPage() {
                 <p>จำนวนแรงงานจำแนกตามเพศ</p>
               </div>
             </div>
-            <span className="mdb-panel-drill-hint">คลิกเพื่อกรอง</span>
+            <span className="mdb-panel-drill-hint">คลิกกรอง</span>
           </div>
 
           <div className="mdb-gender-box">
@@ -898,7 +872,7 @@ export function MigrantDashboardPage() {
                 <p>สัดส่วนเอกสารทั้งหมดที่ใช้งาน</p>
               </div>
             </div>
-            <span className="mdb-panel-drill-hint">ชี้ดูสัดส่วน • คลิกเพื่อกรอง</span>
+            <span className="mdb-panel-drill-hint">ชี้ดู • คลิกกรอง</span>
           </div>
 
           {(() => {
@@ -1020,7 +994,7 @@ export function MigrantDashboardPage() {
                 <p>จำนวนแรงงานต่างด้าวแยกตามแผนก (ทั้งหมด {deptStats.length} แผนก)</p>
               </div>
             </div>
-            <span className="mdb-panel-drill-hint">คลิกแผนกเพื่อกรอง</span>
+            <span className="mdb-panel-drill-hint">คลิกกรอง</span>
           </div>
 
           <div className="mdb-dept-list">
@@ -1070,7 +1044,7 @@ export function MigrantDashboardPage() {
                 <p>สัดส่วนตามสัญชาติต่างด้าว</p>
               </div>
             </div>
-            <span className="mdb-panel-drill-hint">คลิกเพื่อกรอง</span>
+            <span className="mdb-panel-drill-hint">คลิกกรอง</span>
           </div>
 
           <div className="mdb-nat-grid">
@@ -1247,10 +1221,57 @@ export function MigrantDashboardPage() {
             </button>
           )}
 
-          <div style={{ fontSize: "0.8rem", marginLeft: "auto" }} className="mdb-count-text">
+          <div style={{ fontSize: "0.78rem", marginLeft: "auto" }} className="mdb-count-text">
             แสดงผล <b>{filteredRows.length}</b> รายการ
           </div>
         </div>
+
+        {/* Active Filter Chips for Instant Visibility & One-Click Removal */}
+        {activeFilterCount > 0 && (
+          <div className="mdb-active-chips" role="region" aria-label="ตัวกรองที่กำลังใช้งาน">
+            <span className="mdb-active-chips-label">กรองอยู่:</span>
+            {deptFilter !== "all" && (
+              <button
+                type="button"
+                className="mdb-filter-chip"
+                onClick={() => setDeptFilter("all")}
+              >
+                <span>แผนก: {deptFilter}</span>
+                <X size={12} aria-hidden="true" />
+              </button>
+            )}
+            {genderFilter !== "all" && (
+              <button
+                type="button"
+                className="mdb-filter-chip"
+                onClick={() => setGenderFilter("all")}
+              >
+                <span>เพศ: {genderFilter === "MALE" ? "ชาย" : "หญิง"}</span>
+                <X size={12} aria-hidden="true" />
+              </button>
+            )}
+            {docTypeFilter !== "all" && (
+              <button
+                type="button"
+                className="mdb-filter-chip"
+                onClick={() => setDocTypeFilter("all")}
+              >
+                <span>เอกสาร: {labels[docTypeFilter]}</span>
+                <X size={12} aria-hidden="true" />
+              </button>
+            )}
+            {searchQuery.trim() !== "" && (
+              <button
+                type="button"
+                className="mdb-filter-chip"
+                onClick={() => setSearchQuery("")}
+              >
+                <span>ค้นหา: {searchQuery.trim()}</span>
+                <X size={12} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Watchlist Table */}
         <div className="mdb-table-wrap">

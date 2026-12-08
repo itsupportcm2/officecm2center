@@ -748,30 +748,30 @@ export function AppLayout() {
       </aside>
       <div className="main-area ops-main">
         <header className="topbar ops-topbar">
-          <button className="icon-btn menu-btn" onClick={() => setOpen(true)}>
-            <Menu size={22} />
+          <button
+            type="button"
+            className="icon-btn menu-btn"
+            aria-label="เปิดเมนู"
+            onClick={() => setOpen(true)}
+          >
+            <Menu size={20} aria-hidden="true" />
           </button>
           <div className="ops-heading">
-            <span className="ops-module-chip">
-              {loc.pathname.startsWith("/migrant")
-                ? "ระบบต่อภาษีและเอกสารแรงงานต่างด้าว"
-                : "ระบบบริหารคลังสินค้าและสำนักงาน"}
-            </span>
             <h1>{title}</h1>
-            {dashboard ? (
-              <p>
-                <b>สวัสดี {user?.name}</b>
-                <i />
-                {formatThaiDate()}
-              </p>
-            ) : (
-              <p>{formatThaiDate()}</p>
-            )}
+            <p>
+              <span className="ops-heading-module">
+                {loc.pathname.startsWith("/migrant")
+                  ? "เอกสารแรงงานต่างด้าว"
+                  : "คลังวัสดุสำนักงาน"}
+              </span>
+              <span className="ops-heading-dot" aria-hidden="true">·</span>
+              <span>{formatThaiDate()}</span>
+            </p>
           </div>
           <div className="ops-header-tools">
-            {canViewStock && (
+            {canViewStock && !loc.pathname.startsWith("/migrant") && (
               <label className="ops-search">
-                <Search size={20} />
+                <Search size={16} aria-hidden="true" />
                 <input
                   ref={searchInputRef}
                   value={query}
@@ -784,17 +784,17 @@ export function AppLayout() {
                   }}
                   placeholder="ค้นหาสินค้า รหัส หรือบาร์โค้ด"
                 />
-                <kbd>Ctrl + K</kbd>
+                <kbd>Ctrl+K</kbd>
               </label>
             )}
             {dashboard && canViewStock && (
               <>
                 <NavLink to="/stock-in" className="header-action receive">
-                  <ArrowDownToLine />
+                  <ArrowDownToLine size={16} aria-hidden="true" />
                   รับเข้า
                 </NavLink>
                 <NavLink to="/stock-out" className="header-action issue">
-                  <ArrowUpFromLine />
+                  <ArrowUpFromLine size={16} aria-hidden="true" />
                   เบิกออก
                 </NavLink>
               </>
