@@ -5,29 +5,22 @@ import {
   ArrowRight,
   ArrowRightLeft,
   ArrowUpFromLine,
-  BellRing,
   Boxes,
-  CalendarClock,
   CheckCircle2,
-  ClipboardCheck,
   ClipboardList,
   Clock3,
   FileText,
   PackageCheck,
+  ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useStock } from "../store/StockContext";
 import { useAuth } from "../store/AuthContext";
-import { useIssueRequests } from "../store/IssueRequestContext";
-import { useRenewals } from "../store/RenewalContext";
 import { formatThaiDate } from "../utils/date";
 
 export function DashboardPage() {
   const { items, locations, transactions } = useStock();
   const { user } = useAuth();
-  const { pending: pendingRequests, ready: readyRequests } = useIssueRequests();
-  const { dueItems: dueRenewals } = useRenewals();
-
   const activeItems = items.filter((item) => item.isActive);
   const low = activeItems.filter(
     (item) => item.quantity > 0 && item.quantity <= item.minStock,
@@ -35,25 +28,6 @@ export function DashboardPage() {
   const out = activeItems.filter((item) => item.quantity === 0);
   const urgent = [...out, ...low];
   const normal = Math.max(0, activeItems.length - urgent.length);
-  const healthyPct = activeItems.length
-    ? Math.round((normal / activeItems.length) * 100)
-    : 100;
-
-  const isOperator = user?.role === "admin" || user?.role === "staff";
-  const canMoveStock = isOperator || user?.role === "fulfiller";
-
-  const showPendingQueue = isOperator && pendingRequests.length > 0;
-  const showReadyQueue = canMoveStock && readyRequests.length > 0;
-  const showRenewalQueue = isOperator && dueRenewals.length > 0;
-  const hasActionQueue = showPendingQueue || showReadyQueue || showRenewalQueue;
-
-  const healthBadgeClass =
-    out.length > 0
-      ? "exec-status-badge is-danger"
-      : low.length > 0
-        ? "exec-status-badge is-warning"
-        : "exec-status-badge";
-
   const time = (date: string) =>
     new Intl.DateTimeFormat("th-TH", {
       hour: "2-digit",
@@ -64,18 +38,16 @@ export function DashboardPage() {
 
   return (
     <div className="essential-dashboard">
-      {/* Airy Swiss Executive Header */}
-      <section className="exec-page-header">
-        <div className="exec-page-title-block">
-          <div className="exec-page-title-row">
-            <h2>สวัสดีคุณ {user?.name ?? "ผู้ใช้งาน"}</h2>
-            <span className={healthBadgeClass}>
-              <i aria-hidden="true" />
-              พร้อมเบิก {healthyPct}%
-            </span>
+      {/* Modern Corporate Hero Banner */}
+      <section className="mwp-hero ops-dashboard-hero">
+        <div className="mwp-hero-content">
+          <div className="mwp-hero-badge">
+            <ShieldCheck size={14} />
+            <span>ระบบจัดการวัสดุสำนักงานและคลังพัสดุ • CM Frozen Foods</span>
           </div>
-          <p className="exec-page-subtitle">
-            ภาพรวมสต็อกวัสดุสำนักงานประจำวันที่{" "}
+          <h1>สวัสดีคุณ {user?.name ?? "ผู้ใช้งาน"} 👋</h1>
+          <p className="mwp-hero-desc">
+            ภาพรวมสต็อกวัสดุสำนักงาน คำขอเบิก-จ่าย และรายการเฝ้าระวังประจำวันที่{" "}
             {formatThaiDate(new Date(), {
               day: "numeric",
               month: "long",
@@ -83,193 +55,197 @@ export function DashboardPage() {
             })}
           </p>
         </div>
-
-        <div className="exec-page-actions">
-          {canMoveStock && (
+        <div className="mwp-hero-actions">
+          {(user?.role === "admin" ||
+            user?.role === "staff" ||
+            user?.role === "fulfiller") && (
             <>
-              <Link
-                to="/stock-in"
-                className="exec-btn-primary ops-exec-mobile-cta"
-              >
-                <ArrowDownToLine size={15} aria-hidden="true" />
-                <span>รับเข้า</span>
+              <Link to="/stock-in" className="mwp-btn-hero-primary">
+                <ArrowDownToLine size={16} />
+                <span>รับสินค้าเข้า</span>
               </Link>
-              <Link
-                to="/stock-out"
-                className="exec-btn-secondary ops-exec-mobile-cta"
-              >
-                <ArrowUpFromLine size={15} aria-hidden="true" />
-                <span>เบิกออก</span>
+              <Link to="/stock-out" className="mwp-btn-hero-glass">
+                <ArrowUpFromLine size={16} />
+                <span>เบิกสินค้าออก</span>
               </Link>
             </>
           )}
-          <Link to="/low-stock" className="exec-btn-secondary">
-            <AlertTriangle size={15} aria-hidden="true" />
-            <span>สินค้าใกล้หมด ({urgent.length})</span>
-          </Link>
-          <Link to="/inventory" className="exec-btn-primary">
-            <Boxes size={15} aria-hidden="true" />
-            <span>เปิดคลังสินค้า</span>
+          <Link to="/inventory" className="mwp-btn-hero-glass">
+            <Boxes size={16} />
+            <span>ดูคลังสินค้า</span>
           </Link>
         </div>
       </section>
 
-      {/* Today's Action Queue (Only shown when real tasks await action) */}
-      {hasActionQueue && (
-        <section
-          className="exec-action-queue"
-          aria-label="งานรอดำเนินการวันนี้"
-        >
-          <span className="exec-queue-label">
-            <BellRing size={14} aria-hidden="true" />
-            งานรอดำเนินการ
-          </span>
-          {showPendingQueue && (
-            <Link to="/issue-requests" className="exec-queue-pill">
-              <ClipboardCheck size={14} aria-hidden="true" />
-              <span>คำขอเบิกรออนุมัติ</span>
-              <span className="exec-queue-count">{pendingRequests.length}</span>
-            </Link>
-          )}
-          {showReadyQueue && (
-            <Link to="/fulfillment" className="exec-queue-pill">
-              <PackageCheck size={14} aria-hidden="true" />
-              <span>คำขอรอจ่ายของ</span>
-              <span className="exec-queue-count">{readyRequests.length}</span>
-            </Link>
-          )}
-          {showRenewalQueue && (
-            <Link to="/renewals" className="exec-queue-pill is-warn">
-              <CalendarClock size={14} aria-hidden="true" />
-              <span>รายการต่ออายุใกล้ครบกำหนด</span>
-              <span className="exec-queue-count">{dueRenewals.length}</span>
-            </Link>
-          )}
-        </section>
-      )}
-
-      {/* 4 Swiss Precision KPI Cards */}
+      {/* 4-Card KPI Summary Grid */}
       <section className="mwp-stats-grid ops-kpi-grid">
         <Link to="/inventory" className="mwp-stat-card mwp-stat-blue ops-kpi-link">
           <div className="mwp-stat-top">
-            <span className="mwp-stat-title">สินค้าทั้งหมด</span>
+            <span className="mwp-stat-title">รายการสินค้าทั้งหมด</span>
             <div className="mwp-stat-icon">
-              <Boxes size={16} aria-hidden="true" />
+              <Boxes size={18} />
             </div>
           </div>
           <div className="mwp-stat-val-row">
-            <span className="mwp-stat-val tabular-nums">
-              {activeItems.length.toLocaleString("th-TH")}
-            </span>
+            <span className="mwp-stat-val tabular-nums">{activeItems.length.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
           <div className="mwp-stat-hint">
-            <span>คลิกเพื่อดูคลังสินค้าทั้งหมด</span>
+            <span>คลิกเพื่อเปิดคลังสินค้า</span>
           </div>
         </Link>
 
         <Link to="/inventory" className="mwp-stat-card mwp-stat-teal ops-kpi-link">
           <div className="mwp-stat-top">
-            <span className="mwp-stat-title">พร้อมเบิกปกติ</span>
+            <span className="mwp-stat-title">สถานะพร้อมเบิกปกติ</span>
             <div className="mwp-stat-icon">
-              <PackageCheck size={16} aria-hidden="true" />
+              <PackageCheck size={18} />
             </div>
           </div>
           <div className="mwp-stat-val-row">
-            <span className="mwp-stat-val tabular-nums">
-              {normal.toLocaleString("th-TH")}
-            </span>
+            <span className="mwp-stat-val tabular-nums">{normal.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint tone-teal">
-            <CheckCircle2 size={12} aria-hidden="true" />
+          <div className="mwp-stat-hint" style={{ color: "#0d9488", fontWeight: 600 }}>
+            <CheckCircle2 size={12} />
             <span>สต็อกเพียงพอต่อการใช้งาน</span>
           </div>
         </Link>
 
         <Link to="/low-stock" className="mwp-stat-card mwp-stat-orange ops-kpi-link">
           <div className="mwp-stat-top">
-            <span className="mwp-stat-title">ใกล้หมดสต็อก</span>
+            <span className="mwp-stat-title">สินค้าใกล้หมดสต็อก</span>
             <div className="mwp-stat-icon">
-              <AlertTriangle size={16} aria-hidden="true" />
+              <AlertTriangle size={18} />
             </div>
           </div>
           <div className="mwp-stat-val-row">
-            <span className="mwp-stat-val tabular-nums">
-              {low.length.toLocaleString("th-TH")}
-            </span>
+            <span className="mwp-stat-val tabular-nums">{low.length.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint tone-warning">
-            <AlertTriangle size={12} aria-hidden="true" />
+          <div className="mwp-stat-hint" style={{ color: "#ea580c", fontWeight: 600 }}>
+            <AlertTriangle size={12} />
             <span>ต่ำกว่าหรือเท่ากับขั้นต่ำ</span>
           </div>
         </Link>
 
         <Link to="/low-stock" className="mwp-stat-card mwp-stat-red ops-kpi-link">
           <div className="mwp-stat-top">
-            <span className="mwp-stat-title">หมดสต็อก (สั่งซื้อด่วน)</span>
+            <span className="mwp-stat-title">สินค้าหมดสต็อก (ต้องสั่งซื้อ)</span>
             <div className="mwp-stat-icon">
-              <AlertOctagon size={16} aria-hidden="true" />
+              <AlertOctagon size={18} />
             </div>
           </div>
           <div className="mwp-stat-val-row">
-            <span className="mwp-stat-val tabular-nums">
-              {out.length.toLocaleString("th-TH")}
-            </span>
+            <span className="mwp-stat-val tabular-nums">{out.length.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint tone-danger">
-            <AlertOctagon size={12} aria-hidden="true" />
+          <div className="mwp-stat-hint" style={{ color: "#dc2626", fontWeight: 600 }}>
+            <AlertOctagon size={12} />
             <span>ควรดำเนินการจัดซื้อทันที</span>
           </div>
         </Link>
       </section>
 
-      {/* Compact Single-Row Stock Health Distribution */}
-      {activeItems.length > 0 && (
-        <section
-          className="exec-health-card"
-          aria-label={`สัดส่วนสถานะสต็อก ปกติ ${normal} ใกล้หมด ${low.length} หมด ${out.length}`}
-        >
-          <div className="exec-health-title">
-            <span>สัดส่วนความพร้อมสต็อก</span>
+      <section
+        className={`essential-top-grid ${user?.role === "viewer" ? "viewer" : ""}`}
+      >
+        {(user?.role === "admin" ||
+          user?.role === "staff" ||
+          user?.role === "fulfiller") && (
+          <div className="essential-actions">
+            <Link className="essential-action receive" to="/stock-in">
+              <span>
+                <ArrowDownToLine />
+              </span>
+              <div>
+                <strong>รับสินค้าเข้า</strong>
+                <small>บันทึกรับสินค้าเข้าคลัง</small>
+              </div>
+              <ArrowRight />
+            </Link>
+            <Link className="essential-action issue" to="/stock-out">
+              <span>
+                <ArrowUpFromLine />
+              </span>
+              <div>
+                <strong>เบิกสินค้าออก</strong>
+                <small>บันทึกการเบิกสินค้า</small>
+              </div>
+              <ArrowRight />
+            </Link>
           </div>
-          <div className="exec-health-track">
-            <i className="normal" style={{ flex: normal || 0.08 }} />
-            <i className="low" style={{ flex: low.length || 0.04 }} />
-            <i className="out" style={{ flex: out.length || 0.04 }} />
-          </div>
-          <div className="exec-health-stats">
-            <span>
-              <i className="exec-health-dot" style={{ background: "#10b981" }} />
-              ปกติ <b>{normal}</b>
-            </span>
-            <span>
-              <i className="exec-health-dot" style={{ background: "#f59e0b" }} />
-              ใกล้หมด <b>{low.length}</b>
-            </span>
-            <span>
-              <i className="exec-health-dot" style={{ background: "#ef4444" }} />
-              หมดสต็อก <b>{out.length}</b>
-            </span>
-          </div>
-        </section>
-      )}
+        )}
+        <article className="stock-health">
+          <header>
+            <div>
+              <Boxes />
+              <h2>สถานะสต็อกโดยรวม</h2>
+            </div>
+            <small>
+              ข้อมูลล่าสุด{" "}
+              {formatThaiDate(new Date(), {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+            </small>
+          </header>
+          {activeItems.length ? (
+            <>
+              <div
+                className="health-bar"
+                aria-label={`ต้องสั่งซื้อ ${out.length} ใกล้หมด ${low.length} ปกติ ${normal}`}
+              >
+                <i className="out" style={{ flex: out.length || 0.3 }} />
+                <i className="low" style={{ flex: low.length || 0.3 }} />
+                <i className="normal" style={{ flex: normal || 0.3 }} />
+              </div>
+              <div className="health-numbers">
+                <div className="danger">
+                  <span>ต้องสั่งซื้อ</span>
+                  <strong>{out.length}</strong>
+                  <small>รายการ</small>
+                </div>
+                <div className="warning">
+                  <span>ใกล้หมด</span>
+                  <strong>{low.length}</strong>
+                  <small>รายการ</small>
+                </div>
+                <div className="healthy">
+                  <span>ปกติ</span>
+                  <strong>{normal}</strong>
+                  <small>รายการ</small>
+                </div>
+              </div>
+              <p className="health-total">
+                ประเมินสถานะเป็นรายสินค้า โดยไม่รวมจำนวนสินค้าที่ต่างหน่วยกัน
+              </p>
+            </>
+          ) : (
+            <div className="health-empty">
+              <Boxes />
+              <div>
+                <b>ยังไม่มีข้อมูลสต็อก</b>
+                <span>เพิ่มสินค้าและรับสินค้าเข้าเพื่อเริ่มดูภาพรวม</span>
+              </div>
+            </div>
+          )}
+        </article>
+      </section>
 
-      {/* Primary Actionable Workspace (Immediately Above the Fold) */}
       <section className="essential-content-grid">
         <article className="essential-panel urgent-worklist">
           <header>
             <div className="essential-panel-title">
-              <AlertTriangle aria-hidden="true" />
+              <AlertTriangle />
               <div>
                 <h2>รายการที่ต้องดำเนินการด่วน</h2>
-                <p>สินค้าที่หมดหรือต่ำกว่าเกณฑ์ขั้นต่ำ ({urgent.length} รายการ)</p>
+                <p>สินค้าที่ต่ำกว่าระดับขั้นต่ำ ควรสั่งซื้อโดยเร็ว</p>
               </div>
             </div>
             <Link to="/low-stock">
-              ดูทั้งหมด <ArrowRight aria-hidden="true" />
+              ดูสินค้าทั้งหมด <ArrowRight />
             </Link>
           </header>
           <div className="table-wrap">
@@ -280,12 +256,12 @@ export function DashboardPage() {
                   <th>รหัส</th>
                   <th>คงเหลือ</th>
                   <th>ขั้นต่ำ</th>
-                  <th>ตำแหน่ง</th>
-                  <th>จัดการ</th>
+                  <th>ตำแหน่งจัดเก็บ</th>
+                  <th>การดำเนินการ</th>
                 </tr>
               </thead>
               <tbody>
-                {urgent.slice(0, 6).map((item) => (
+                {urgent.slice(0, 5).map((item) => (
                   <tr key={item.id}>
                     <td>
                       <b>{item.name}</b>
@@ -306,12 +282,12 @@ export function DashboardPage() {
                           className="order-btn"
                           to={`/inventory/${item.id}`}
                         >
-                          รายละเอียด
+                          ดูรายละเอียด
                         </Link>
                       ) : (
                         <Link className="order-btn" to="/low-stock">
-                          <FileText size={13} aria-hidden="true" />
-                          ขอซื้อ
+                          <FileText />
+                          สร้างใบขอซื้อ
                         </Link>
                       )}
                     </td>
@@ -334,19 +310,27 @@ export function DashboardPage() {
         <article className="essential-panel compact-activity">
           <header>
             <div className="essential-panel-title">
-              <Clock3 aria-hidden="true" />
+              <Clock3 />
               <div>
                 <h2>ความเคลื่อนไหวล่าสุด</h2>
-                <p>รายการรับเข้า-เบิกออกล่าสุดในคลัง</p>
+                <p>
+                  รายการล่าสุดของวันนี้ (
+                  {formatThaiDate(new Date(), {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                  )
+                </p>
               </div>
             </div>
             <Link to="/history">
-              ดูทั้งหมด <ArrowRight aria-hidden="true" />
+              ดูทั้งหมด <ArrowRight />
             </Link>
           </header>
           <div className="essential-activity-list">
             {transactions.length ? (
-              transactions.slice(0, 6).map((transaction) => {
+              transactions.slice(0, 5).map((transaction) => {
                 const item = items.find(
                   (candidate) => candidate.id === transaction.itemId,
                 );
@@ -375,13 +359,13 @@ export function DashboardPage() {
                       className={`essential-activity-icon ${incoming ? "in" : adjusting || transferring ? "edit" : "out"}`}
                     >
                       {incoming ? (
-                        <ArrowDownToLine aria-hidden="true" />
+                        <ArrowDownToLine />
                       ) : adjusting ? (
-                        <ClipboardList aria-hidden="true" />
+                        <ClipboardList />
                       ) : transferring ? (
-                        <ArrowRightLeft aria-hidden="true" />
+                        <ArrowRightLeft />
                       ) : (
-                        <ArrowUpFromLine aria-hidden="true" />
+                        <ArrowUpFromLine />
                       )}
                     </span>
                     <div>
@@ -397,7 +381,7 @@ export function DashboardPage() {
               })
             ) : (
               <div className="essential-activity-empty">
-                <Clock3 aria-hidden="true" />
+                <Clock3 />
                 <span>ยังไม่มีความเคลื่อนไหววันนี้</span>
               </div>
             )}

@@ -513,9 +513,6 @@ export function AppLayout() {
   const dashboard = loc.pathname === "/";
   return (
     <div className={`app-shell ops-shell ${dashboard ? "dashboard-page" : ""}`}>
-      <a href="#main-content" className="skip-link">
-        ข้ามไปยังเนื้อหาหลัก
-      </a>
       {open && (
         <button
           className="mobile-overlay"
@@ -748,30 +745,30 @@ export function AppLayout() {
       </aside>
       <div className="main-area ops-main">
         <header className="topbar ops-topbar">
-          <button
-            type="button"
-            className="icon-btn menu-btn"
-            aria-label="เปิดเมนู"
-            onClick={() => setOpen(true)}
-          >
-            <Menu size={20} aria-hidden="true" />
+          <button className="icon-btn menu-btn" onClick={() => setOpen(true)}>
+            <Menu size={22} />
           </button>
           <div className="ops-heading">
+            <span className="ops-module-chip">
+              {loc.pathname.startsWith("/migrant")
+                ? "ระบบต่อภาษีและเอกสารแรงงานต่างด้าว"
+                : "ระบบบริหารคลังสินค้าและสำนักงาน"}
+            </span>
             <h1>{title}</h1>
-            <p>
-              <span className="ops-heading-module">
-                {loc.pathname.startsWith("/migrant")
-                  ? "เอกสารแรงงานต่างด้าว"
-                  : "คลังวัสดุสำนักงาน"}
-              </span>
-              <span className="ops-heading-dot" aria-hidden="true">·</span>
-              <span>{formatThaiDate()}</span>
-            </p>
+            {dashboard ? (
+              <p>
+                <b>สวัสดี {user?.name}</b>
+                <i />
+                {formatThaiDate()}
+              </p>
+            ) : (
+              <p>{formatThaiDate()}</p>
+            )}
           </div>
           <div className="ops-header-tools">
-            {canViewStock && !loc.pathname.startsWith("/migrant") && (
+            {canViewStock && (
               <label className="ops-search">
-                <Search size={16} aria-hidden="true" />
+                <Search size={20} />
                 <input
                   ref={searchInputRef}
                   value={query}
@@ -784,17 +781,17 @@ export function AppLayout() {
                   }}
                   placeholder="ค้นหาสินค้า รหัส หรือบาร์โค้ด"
                 />
-                <kbd>Ctrl+K</kbd>
+                <kbd>Ctrl + K</kbd>
               </label>
             )}
             {dashboard && canViewStock && (
               <>
                 <NavLink to="/stock-in" className="header-action receive">
-                  <ArrowDownToLine size={16} aria-hidden="true" />
+                  <ArrowDownToLine />
                   รับเข้า
                 </NavLink>
                 <NavLink to="/stock-out" className="header-action issue">
-                  <ArrowUpFromLine size={16} aria-hidden="true" />
+                  <ArrowUpFromLine />
                   เบิกออก
                 </NavLink>
               </>
@@ -1052,14 +1049,14 @@ export function AppLayout() {
             </div>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1}>
+        <main>
           {(!isOnline || justReconnected) && (
             <div
               className={`network-banner ${isOnline ? "is-online" : "is-offline"}`}
               role="status"
               aria-live="polite"
             >
-              {isOnline ? <Wifi size={16} aria-hidden="true" /> : <WifiOff size={16} aria-hidden="true" />}
+              {isOnline ? <Wifi size={16} /> : <WifiOff size={16} />}
               <span>
                 {isOnline
                   ? "เชื่อมต่ออินเทอร์เน็ตกลับมาแล้ว"
@@ -1067,9 +1064,7 @@ export function AppLayout() {
               </span>
             </div>
           )}
-          <div key={loc.pathname} className="page-transition-shell">
-            <Outlet />
-          </div>
+          <Outlet />
         </main>
       </div>
       {isOperator && showRenewalAlert && (

@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, FileText, Trash2, Users } from "lucide-react";
+import { FileText, Trash2, Users } from "lucide-react";
 import { DEPARTMENTS } from "../../constants/departments";
 import type { InitialDocItem } from "../../pages/MigrantWorkerDocumentsPage";
 import {
@@ -167,9 +167,7 @@ export function MigrantWorkerFormModal({
                   style={{
                     fontSize: "0.75rem",
                     marginTop: "2px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "4px",
+                    display: "block",
                     color:
                       workerForm.nationalId.replace(/\D/g, "").length === 13
                         ? "#16a34a"
@@ -177,20 +175,9 @@ export function MigrantWorkerFormModal({
                     fontWeight: 600,
                   }}
                 >
-                  {workerForm.nationalId.replace(/\D/g, "").length === 13 ? (
-                    <>
-                      <CheckCircle2 size={12} aria-hidden="true" />
-                      <span>ครบ 13 หลักถูกต้องตามรูปแบบ</span>
-                    </>
-                  ) : (
-                    <>
-                      <AlertTriangle size={12} aria-hidden="true" />
-                      <span>
-                        ยังไม่ครบ 13 หลัก (กรอกแล้ว{" "}
-                        {workerForm.nationalId.replace(/\D/g, "").length}/13 หลัก)
-                      </span>
-                    </>
-                  )}
+                  {workerForm.nationalId.replace(/\D/g, "").length === 13
+                    ? "✓ ครบ 13 หลักถูกต้องตามรูปแบบ"
+                    : `⚠️ ยังไม่ครบ 13 หลัก (กรอกแล้ว ${workerForm.nationalId.replace(/\D/g, "").length}/13 หลัก)`}
                 </span>
               ) : (
                 <span style={{ fontSize: "0.75rem", marginTop: "2px", display: "block", color: "#64748b" }}>

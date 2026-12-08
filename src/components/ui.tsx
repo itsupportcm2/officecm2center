@@ -1,6 +1,5 @@
 import { AlertTriangle, CheckCircle2, Inbox, X } from 'lucide-react'
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import type { Item, TransactionType } from '../types'
 
 export const stockStatus=(item:Pick<Item,'quantity'|'minStock'>)=>item.quantity===0?'หมด':item.quantity<=item.minStock?'ใกล้หมด':'ปกติ'
@@ -16,89 +15,7 @@ export function Empty({text='ไม่พบข้อมูล'}:{text?:string})
     </div>
   )
 }
-export function Modal({
-  title,
-  children,
-  onClose,
-  className,
-}: {
-  title: string;
-  children: ReactNode;
-  onClose: () => void;
-  className?: string;
-}) {
-  const dialogRef = useRef<HTMLElement>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    const dialog = dialogRef.current;
-    dialog
-      ?.querySelector<HTMLElement>(
-        'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
-      )
-      ?.focus({ preventScroll: true });
-    return () => previous?.focus({ preventScroll: true });
-  }, []);
-
-  const keyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-      return;
-    }
-    if (event.key !== "Tab" || !dialogRef.current) return;
-    const focusable = [
-      ...dialogRef.current.querySelectorAll<HTMLElement>(
-        'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled),a[href]',
-      ),
-    ];
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable.at(-1)!;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
-  const content = (
-    <div
-      className="modal-backdrop"
-      role="presentation"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <section
-        ref={dialogRef}
-        className={`modal${className ? ` ${className}` : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onKeyDown={keyDown}
-      >
-        <header>
-          <h2 id={titleId}>{title}</h2>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={onClose}
-            aria-label="ปิด"
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </header>
-        {children}
-      </section>
-    </div>
-  );
-
-  return typeof document !== "undefined"
-    ? createPortal(content, document.body)
-    : content;
-}
+export function Modal({title,children,onClose,className}:{title:string;children:ReactNode;onClose:()=>void;className?:string}){const dialogRef=useRef<HTMLElement>(null);const titleId=useId();useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const dialog=dialogRef.current;dialog?.querySelector<HTMLElement>('input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)')?.focus();return()=>previous?.focus()},[]);const keyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();onClose();return}if(event.key!=='Tab'||!dialogRef.current)return;const focusable=[...dialogRef.current.querySelectorAll<HTMLElement>('input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled),a[href]')];if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1)!;if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}};return <div className="modal-backdrop" role="presentation" onMouseDown={event=>event.target===event.currentTarget&&onClose()}><section ref={dialogRef} className={`modal${className?` ${className}`:""}`} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={keyDown}><header><h2 id={titleId}>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="ปิด"><X size={20}/></button></header>{children}</section></div>}
 export function Confirm({
   title,
   detail,
@@ -138,15 +55,12 @@ export function Toast({ message, kind }: { message: string; kind?: "success" | "
     : /(ไม่สำเร็จ|ผิดพลาด|ไม่ถูกต้อง|กรุณา|ห้าม|ต้อง|ไม่พบ|เกิน|ขัดข้อง|ปฏิเสธ|ยังไม่มี|ไม่สามารถ)/.test(
         message,
       );
-  const toastNode = (
+  return (
     <div className={`toast ${isError ? "toast-error" : "toast-success"}`} role="status">
-      {isError ? <AlertTriangle size={18} aria-hidden="true" /> : <CheckCircle2 size={18} aria-hidden="true" />}
+      {isError ? <AlertTriangle size={18} /> : <CheckCircle2 size={18} />}
       <span>{message}</span>
     </div>
   );
-  return typeof document !== "undefined"
-    ? createPortal(toastNode, document.body)
-    : toastNode;
 }
 
 const SKELETON_WIDTHS = ["42%", "78%", "62%", "50%", "70%", "46%", "66%", "54%"] as const;

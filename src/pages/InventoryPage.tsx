@@ -349,7 +349,7 @@ export function InventoryPage() {
             <span className="mwp-stat-val tabular-nums">{kpiCounts.normal.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint tone-teal">
+          <div className="mwp-stat-hint" style={{ color: "#0d9488", fontWeight: 600 }}>
             <span>พร้อมเบิกใช้งาน</span>
           </div>
         </div>
@@ -365,14 +365,14 @@ export function InventoryPage() {
           <div className="mwp-stat-top">
             <span className="mwp-stat-title">ใกล้หมดสต็อก</span>
             <div className="mwp-stat-icon">
-              <AlertTriangle size={18} aria-hidden="true" />
+              <AlertTriangle size={18} />
             </div>
           </div>
           <div className="mwp-stat-val-row">
             <span className="mwp-stat-val tabular-nums">{kpiCounts.low.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint tone-warning">
+          <div className="mwp-stat-hint" style={{ color: "#ea580c", fontWeight: 600 }}>
             <span>ต่ำกว่าเกณฑ์ขั้นต่ำ</span>
           </div>
         </div>
@@ -388,14 +388,14 @@ export function InventoryPage() {
           <div className="mwp-stat-top">
             <span className="mwp-stat-title">หมดสต็อก</span>
             <div className="mwp-stat-icon">
-              <AlertOctagon size={18} aria-hidden="true" />
+              <AlertOctagon size={18} />
             </div>
           </div>
           <div className="mwp-stat-val-row">
             <span className="mwp-stat-val tabular-nums">{kpiCounts.out.toLocaleString("th-TH")}</span>
             <span className="mwp-stat-unit">รายการ</span>
           </div>
-          <div className="mwp-stat-hint tone-danger">
+          <div className="mwp-stat-hint" style={{ color: "#dc2626", fontWeight: 600 }}>
             <span>ต้องสั่งซื้อเพิ่มเติม</span>
           </div>
         </div>

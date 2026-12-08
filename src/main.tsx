@@ -14,7 +14,6 @@ import './styles/migrant.css'
 import './styles/print.css'
 import './styles/dark-mode.css'
 import './styles/themes-2026.css'
-import './styles/ui-pro-max.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><ErrorBoundary><BrowserRouter><AuthProvider><AuditProvider><StockProvider><IssueRequestProvider><RenewalProvider><PurchaseProvider><App /></PurchaseProvider></RenewalProvider></IssueRequestProvider></StockProvider></AuditProvider></AuthProvider></BrowserRouter></ErrorBoundary></StrictMode>,
